@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Parents & Teacher App - AL MUHAIMIN INSTITUTE</title>
+    
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3000/3000431.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', 'Anek Bangla', sans-serif; background-color: #e2e8f0; }
+        .app-container { max-width: 430px; margin: 0 auto; background-color: #f8faf9; min-height: 100vh; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #loading-overlay.hidden { display: none !important; }
+    </style>
+</head>
+<body class="selection:bg-amber-500 selection:text-white">
+
+    <div class="app-container">
+        
+        <!-- LOADER -->
+        <div id="loading-overlay" class="hidden">
+            <i class="fa-solid fa-spinner fa-spin text-4xl text-emerald-800 mb-2"></i>
+            <p class="text-sm font-bold text-emerald-950">Loading...</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 1. LOGIN SCREEN -->
+        <!-- ========================================== -->
+        <div id="screen-login" class="flex-grow flex flex-col items-center justify-center p-6 bg-emerald-950">
+            <div class="w-full bg-white p-6 rounded-3xl shadow-2xl border-t-4 border-amber-500 text-center">
+                <img id="app-logo" src="https://cdn-icons-png.flaticon.com/512/3000/3000431.png" class="universal-logo-target w-20 h-20 mx-auto mb-3 object-contain rounded-full border-2 border-amber-400 shadow bg-white p-1">
+                <h2 class="text-xl font-black text-emerald-950 font-montserrat">AL MUHAIMIN PORTAL</h2>
+                <p class="text-[10px] text-gray-500 mb-4 font-bold uppercase tracking-widest">Al Muhaimin Institute</p>
+                
+                <!-- Role Toggle -->
+                <div class="flex bg-gray-100 rounded-xl p-1 mb-4 border">
+                    <button type="button" onclick="setLoginRole('student')" id="role-student" class="flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-800 text-white transition">Student / Parent</button>
+                    <button type="button" onclick="setLoginRole('teacher')" id="role-teacher" class="flex-1 py-2 rounded-lg text-xs font-bold text-gray-600 transition">Teacher</button>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <input type="text" id="login-id" required placeholder="Student ID (e.g. M25001)" class="w-full p-3.5 border border-gray-300 rounded-xl font-bold text-center uppercase outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 bg-gray-50">
+                    </div>
+                    <div>
+                        <input type="password" id="login-pass" required placeholder="Password" class="w-full p-3.5 border border-gray-300 rounded-xl font-bold text-center outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 bg-gray-50">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3.5 rounded-xl shadow-lg transition">Secure Login</button>
+                </form>
+                
+                <div class="mt-5 pt-4 border-t border-gray-100 space-y-2">
+                    <button onclick="switchScreen('screen-recover')" class="text-xs font-bold text-amber-600 hover:text-amber-700">First Time Setup / Forgot Password?</button>
+                    <p class="text-[10px] text-gray-400">হেল্পলাইন: <a href="tel:+8801873138457" class="font-bold text-emerald-700">+8801873138457</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. FIRST-TIME / RESET PASSWORD SETUP SCREEN -->
+        <!-- ========================================== -->
+        <div id="screen-recover" class="hidden flex-grow flex flex-col items-center justify-center p-6 bg-emerald-950">
+            <div class="w-full bg-white p-6 rounded-3xl shadow-2xl border-t-4 border-amber-500 text-center relative">
+                <button onclick="switchScreen('screen-login')" class="absolute top-4 left-4 text-gray-400 hover:text-gray-700"><i class="fa-solid fa-arrow-left"></i></button>
+                
+                <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-xl mx-auto mb-3"><i class="fa-solid fa-unlock-keyhole"></i></div>
+                <h2 class="text-lg font-black text-emerald-950 mb-1">Setup Password</h2>
+                <p class="text-[11px] text-gray-500 mb-4 font-semibold">প্রথম লগইন বা এডমিন রিসেটের পর রেজিস্টার্ড মোবাইল নম্বর দিয়ে পাসওয়ার্ড সেট করুন</p>
+                
+                <!-- Role Toggle (Synced) -->
+                <div class="flex bg-gray-100 rounded-xl p-1 mb-4 border">
+                    <button type="button" onclick="setLoginRole('student')" id="rec-role-student" class="flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-800 text-white transition">Student / Parent</button>
+                    <button type="button" onclick="setLoginRole('teacher')" id="rec-role-teacher" class="flex-1 py-2 rounded-lg text-xs font-bold text-gray-600 transition">Teacher</button>
+                </div>
+
+                <form id="recover-form" onsubmit="handlePasswordSetup(event)" class="space-y-4">
+                    <input type="text" id="rec-id" required placeholder="Student ID (e.g. M25001)" class="w-full p-3 border border-gray-300 rounded-xl font-bold text-center uppercase outline-none bg-gray-50">
+                    <input type="tel" id="rec-phone" required placeholder="Registered Mobile No." class="w-full p-3 border border-gray-300 rounded-xl font-bold text-center outline-none bg-gray-50">
+                    
+                    <div class="border-t pt-4">
+                        <input type="password" id="rec-new-pass" required minlength="4" placeholder="New Password (কমপক্ষে ৪ অক্ষর)" class="w-full p-3 border border-emerald-300 rounded-xl font-bold text-center outline-none focus:border-emerald-600 bg-emerald-50">
+                    </div>
+                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-3.5 rounded-xl shadow-lg transition">Set Password</button>
+                </form>
+                <p class="text-[10px] text-gray-500 mt-4 leading-relaxed">পাসওয়ার্ড আগে থেকে সেট করা থাকলে এবং ভুলে গেলে এডমিনের সাথে যোগাযোগ করে <b>Reset</b> করিয়ে নিন: <a href="tel:+8801873138457" class="font-bold text-emerald-800">+8801873138457</a></p>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 3. MAIN APP DASHBOARD (STUDENT / PARENT) -->
+        <!-- ========================================== -->
+        <div id="screen-main" class="hidden flex-grow flex-col">
+            <!-- App Header -->
+            <div class="bg-emerald-900 text-white px-5 pt-7 pb-4 rounded-b-3xl shadow-lg relative z-10">
+                <div class="flex justify-between items-center mb-3 gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[10px] text-emerald-300 font-bold tracking-wide uppercase">Welcome Guardian of</p>
+                        <h2 id="dash-student-name" class="text-lg font-black font-montserrat tracking-tight leading-tight truncate">Student Name</h2>
+                    </div>
+                    <img id="dash-student-photo" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-12 h-12 rounded-full border-2 border-amber-400 object-cover bg-white shrink-0">
+                </div>
+                <div class="flex gap-2 text-xs font-bold flex-wrap">
+                    <span class="bg-emerald-800 px-3 py-1 rounded-full shadow-inner border border-emerald-700">ID: <span id="dash-student-id"></span></span>
+                    <span class="bg-emerald-800 px-3 py-1 rounded-full shadow-inner border border-emerald-700">Class: <span id="dash-student-class"></span></span>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-grow overflow-y-auto hide-scrollbar p-4 pb-24 space-y-5">
+                
+                <!-- TAB: HOME -->
+                <div id="tab-home" class="space-y-5">
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" onclick="switchAppTab('fees')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center hover:border-red-300 transition">
+                            <div class="w-10 h-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-lg mb-2"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                            <span class="text-[10px] text-gray-500 font-bold uppercase">Total Due Fees</span>
+                            <span id="home-due-amount" class="text-xl font-black text-red-600">৳ 0</span>
+                        </button>
+                        <button type="button" onclick="openStudentAttHistory()" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center hover:border-blue-300 transition">
+                            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-lg mb-2"><i class="fa-solid fa-fingerprint"></i></div>
+                            <span class="text-[10px] text-gray-500 font-bold uppercase">Today Attendance</span>
+                            <span id="home-att-status" class="text-[11px] font-bold text-blue-800 mt-1 leading-snug">Checking...</span>
+                            <span class="text-[9px] text-gray-400 font-semibold mt-0.5">ট্যাপ করে হিস্ট্রি দেখুন</span>
+                        </button>
+                    </div>
+
+                    <!-- Class-Specific Single Diary Box -->
+                    <div class="bg-white rounded-2xl shadow-sm border-2 border-emerald-100 p-4">
+                        <div class="flex justify-between items-center border-b border-emerald-50 pb-2 mb-2.5 gap-2">
+                            <h3 class="font-bold text-emerald-950 text-sm flex items-center"><i class="fa-solid fa-book-open text-amber-500 mr-2"></i> ডায়েরি (<span id="diary-class-label"></span>)</h3>
+                            <span id="student-diary-date" class="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full"></span>
+                        </div>
+                        <div id="student-diary-box" class="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap">লোড হচ্ছে...</div>
+                        <p id="student-diary-meta" class="text-[10px] text-gray-400 font-semibold mt-2.5 pt-2 border-t border-dashed hidden"></p>
+                    </div>
+
+                    <!-- Recent Notices -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+                        <h3 class="font-bold text-emerald-950 mb-3 text-sm flex items-center"><i class="fa-solid fa-bell text-amber-500 mr-2"></i> Latest Notices</h3>
+                        <ul id="app-notice-list" class="space-y-3 divide-y divide-gray-100 text-xs">
+                            <p class="text-gray-400 text-center py-2">No new notices.</p>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- TAB: PRIVATE INBOX (DAILY REPORTS) -->
+                <div id="tab-inbox" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-black text-lg text-emerald-950"><i class="fa-solid fa-envelope-open-text text-amber-500 mr-2"></i>ইনবক্স ও দৈনিক রিপোর্ট</h3>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">শুধু আপনার জন্য</span>
+                    </div>
+                    <div id="student-inbox-list" class="space-y-3">
+                        <p class="text-gray-400 text-sm text-center py-6 bg-white rounded-2xl border">কোনো মেসেজ বা দৈনিক রিপোর্ট আসেনি।</p>
+                    </div>
+                </div>
+
+                <!-- TAB: RESULTS -->
+                <div id="tab-results" class="hidden space-y-4">
+                    <h3 class="font-black text-lg text-emerald-950">Academic Results</h3>
+                    <div id="app-results-container" class="space-y-4">
+                        <p class="text-gray-500 text-sm text-center py-4">No results published yet.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: FEES -->
+                <div id="tab-fees" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-black text-lg text-emerald-950">Payment History</h3>
+                        <span id="fee-total-due-badge" class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold border border-red-200">Total Due: ৳ 0</span>
+                    </div>
+                    <div id="app-fees-container" class="space-y-3">
+                        <p class="text-gray-500 text-sm text-center py-4">No fee records found.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: PROFILE -->
+                <div id="tab-profile" class="hidden space-y-4">
+                    <h3 class="font-black text-lg text-emerald-950">Student Profile</h3>
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-3 text-sm font-semibold text-gray-700">
+                        <div class="flex justify-between border-b pb-2"><span>Father's Name</span><span id="prof-father" class="text-emerald-950 font-bold text-right"></span></div>
+                        <div class="flex justify-between border-b pb-2"><span>Mobile Number</span><span id="prof-phone" class="text-emerald-950 font-bold text-right"></span></div>
+                        <div class="flex justify-between border-b pb-2"><span>Accommodation</span><span id="prof-acc" class="text-emerald-950 font-bold text-right"></span></div>
+                        <div class="flex justify-between border-b pb-2"><span>Biometric PIN</span><span id="prof-pin" class="text-blue-800 font-bold text-right"></span></div>
+                        <div class="flex justify-between pb-1"><span>Current Status</span><span id="prof-status" class="text-emerald-950 font-bold text-right"></span></div>
+                    </div>
+                    <button onclick="openChangePasswordModal('student')" class="w-full bg-amber-50 text-amber-800 border border-amber-300 font-bold py-3 rounded-xl hover:bg-amber-100 transition"><i class="fa-solid fa-key mr-2"></i> পাসওয়ার্ড পরিবর্তন করুন</button>
+                    <button onclick="logout()" class="w-full bg-red-50 text-red-600 border border-red-200 font-bold py-3 rounded-xl hover:bg-red-100 transition"><i class="fa-solid fa-arrow-right-from-bracket mr-2"></i> Log Out</button>
+                </div>
+
+            </div>
+
+            <!-- Bottom Navigation Bar (5 crisp tabs) -->
+            <div class="bg-white border-t border-gray-200 fixed bottom-0 w-full max-w-[430px] flex justify-around items-center pt-2 pb-2 px-1 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                <button onclick="switchAppTab('home')" id="nav-home" class="flex flex-col items-center p-1.5 text-emerald-700 w-16 transition">
+                    <i class="fa-solid fa-house text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-bold">Home</span>
+                </button>
+                <button onclick="switchAppTab('inbox')" id="nav-inbox" class="flex flex-col items-center p-1.5 text-gray-400 hover:text-emerald-600 w-16 transition relative">
+                    <i class="fa-solid fa-envelope text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-bold">Inbox</span>
+                    <span id="nav-inbox-badge" class="hidden absolute top-0.5 right-2.5 bg-red-600 text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center border border-white">0</span>
+                </button>
+                <button onclick="switchAppTab('results')" id="nav-results" class="flex flex-col items-center p-1.5 text-gray-400 hover:text-emerald-600 w-16 transition">
+                    <i class="fa-solid fa-square-poll-vertical text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-bold">Results</span>
+                </button>
+                <button onclick="switchAppTab('fees')" id="nav-fees" class="flex flex-col items-center p-1.5 text-gray-400 hover:text-emerald-600 w-16 transition relative">
+                    <i class="fa-solid fa-money-check-dollar text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-bold">Fees</span>
+                    <span id="nav-due-dot" class="hidden absolute top-1 right-3.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+                <button onclick="switchAppTab('profile')" id="nav-profile" class="flex flex-col items-center p-1.5 text-gray-400 hover:text-emerald-600 w-16 transition">
+                    <i class="fa-solid fa-user text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-bold">Profile</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 4. TEACHER DASHBOARD (PRIVATE & CLEAN) -->
+        <!-- ========================================== -->
+        <div id="screen-teacher" class="hidden flex-grow flex-col pb-10">
+            <div class="bg-emerald-950 text-white p-4 flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                    <h2 class="font-bold text-base text-amber-400 font-montserrat">TEACHER PANEL</h2>
+                    <p id="teacher-dash-info" class="text-[11px] text-emerald-200 truncate">Al Muhaimin Institute</p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                    <button onclick="openChangePasswordModal('teacher')" class="bg-emerald-800 hover:bg-emerald-700 px-2.5 py-1.5 rounded-lg text-xs font-bold" title="Change Password"><i class="fa-solid fa-key"></i></button>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg text-xs font-bold transition">Logout</button>
+                </div>
+            </div>
+            
+            <div class="flex bg-emerald-900 text-white text-[11px] font-bold overflow-x-auto hide-scrollbar">
+                <button onclick="switchTeacherTab('diary')" id="t-btn-diary" class="flex-1 py-2.5 px-2 border-b-2 border-amber-400 text-amber-300 whitespace-nowrap">ডায়েরি</button>
+                <button onclick="switchTeacherTab('students')" id="t-btn-students" class="flex-1 py-2.5 px-2 border-b-2 border-transparent whitespace-nowrap">ছাত্র ও ইনবক্স</button>
+                <button onclick="switchTeacherTab('att')" id="t-btn-att" class="flex-1 py-2.5 px-2 border-b-2 border-transparent whitespace-nowrap">আমার হাজিরা</button>
+                <button onclick="switchTeacherTab('marks')" id="t-btn-marks" class="flex-1 py-2.5 px-2 border-b-2 border-transparent whitespace-nowrap">মার্কস এন্ট্রি</button>
+            </div>
+
+            <div class="p-4 space-y-4">
+                
+                <!-- Teacher Tab 1: SINGLE CLASS DIARY (NO SUBJECT FIELD) -->
+                <div id="t-tab-diary" class="bg-white p-4 rounded-2xl shadow-sm border space-y-3 text-xs">
+                    <h3 class="font-bold text-emerald-950 text-sm border-b pb-2"><i class="fa-solid fa-book-open text-amber-500 mr-1.5"></i>ক্লাস-ভিত্তিক ডায়েরি (প্রতি ক্লাসে ১টি)</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">ক্লাস সিলেক্ট করুন</label>
+                            <select id="t-diary-class" onchange="loadTeacherDiary()" class="w-full p-2.5 border rounded-xl font-bold bg-emerald-50 outline-none">
+                                <option value="Play">Play</option><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+                                <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option>
+                                <option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+                                <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">তারিখ</label>
+                            <input type="date" id="t-diary-date" onchange="loadTeacherDiary()" class="w-full p-2.5 border rounded-xl font-bold bg-emerald-50 outline-none">
+                        </div>
+                    </div>
+                    <p id="t-diary-status" class="text-[10px] font-bold text-gray-400"></p>
+                    <textarea id="t-diary-text" rows="7" placeholder="এই ক্লাসের সম্পূর্ণ ডায়েরি আপনার নিজের ফরম্যাটে এখানে লিখুন...&#10;&#10;যেমন:&#10;১. বাংলা: ...&#10;২. ইংরেজি: ...&#10;৩. আরবি: ..." class="w-full p-3 border-2 border-emerald-200 rounded-xl outline-none focus:border-emerald-600 bg-gray-50 leading-relaxed"></textarea>
+                    <button onclick="saveClassDiary()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3 rounded-xl shadow transition">ডায়েরি সেভ / আপডেট করুন</button>
+                    
+                    <div class="border-t pt-3">
+                        <p class="font-bold text-gray-600 mb-2 text-[11px]">এই ক্লাসের সাম্প্রতিক ডায়েরি:</p>
+                        <div id="t-diary-recent" class="space-y-1.5 text-[11px]"></div>
+                    </div>
+                </div>
+
+                <!-- Teacher Tab 2: STUDENT IDs & 1-to-1 PRIVATE INBOX -->
+                <div id="t-tab-students" class="hidden space-y-3 text-xs">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-3">
+                        <h3 class="font-bold text-emerald-950 text-sm border-b pb-2"><i class="fa-solid fa-paper-plane text-amber-500 mr-1.5"></i>সকল ছাত্রের আইডি ও ব্যক্তিগত রিপোর্ট</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="t-std-filter-class" onchange="renderTeacherStudentsDirectory()" class="p-2.5 border rounded-xl font-bold bg-emerald-50 outline-none">
+                                <option value="ALL">All Classes</option>
+                                <option value="Play">Play</option><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+                                <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option>
+                                <option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+                                <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                            </select>
+                            <input type="text" id="t-std-search" onkeyup="renderTeacherStudentsDirectory()" placeholder="ID বা নাম খুঁজুন..." class="p-2.5 border rounded-xl bg-gray-50 font-medium outline-none">
+                        </div>
+                        <p class="text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 p-2 rounded-lg font-semibold"><i class="fa-solid fa-lock mr-1"></i> প্রতিটি মেসেজ/রিপোর্ট শুধুমাত্র নির্দিষ্ট ছাত্রের ইনবক্সেই যাবে; অন্য কোনো ছাত্র দেখতে পারবে না।</p>
+                    </div>
+                    <div id="t-std-directory-list" class="space-y-2">লোড হচ্ছে...</div>
+                </div>
+
+                <!-- Teacher Tab 3: MY OWN FINGERPRINT ATTENDANCE ONLY -->
+                <div id="t-tab-att" class="hidden space-y-3 text-xs">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-3">
+                        <div class="flex justify-between items-center border-b pb-2">
+                            <h3 class="font-bold text-emerald-950 text-sm"><i class="fa-solid fa-fingerprint text-emerald-700 mr-1.5"></i>আমার আজকের হাজিরা</h3>
+                            <span id="t-att-today-date" class="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full"></span>
+                        </div>
+                        <div id="t-att-today-card" class="bg-slate-50 border rounded-xl p-4 text-center">লোড হচ্ছে...</div>
+                        <p id="t-att-timing-hint" class="text-[10px] text-gray-500 text-center font-semibold"></p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-2">
+                        <h4 class="font-bold text-emerald-950 border-b pb-1.5">আমার গত ১৪ দিনের হাজিরা</h4>
+                        <div id="t-att-history-list" class="divide-y">লোড হচ্ছে...</div>
+                    </div>
+                </div>
+
+                <!-- Teacher Tab 4: MARKS ENTRY (Synced with results_v2) -->
+                <div id="t-tab-marks" class="hidden bg-white p-4 rounded-2xl shadow-sm border space-y-3 text-xs">
+                    <div class="grid grid-cols-3 gap-2">
+                        <select id="t-marks-session" onchange="loadTeacherMarksStudents()" class="p-2 border rounded-xl font-bold bg-emerald-50 outline-none">
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                        <select id="t-marks-class" onchange="loadTeacherMarksStudents()" class="p-2 border rounded-xl font-bold bg-emerald-50 outline-none">
+                            <option value="">-- ক্লাস --</option>
+                            <option value="Play">Play</option><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+                            <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option>
+                            <option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+                            <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                        </select>
+                        <select id="t-marks-exam" onchange="loadTeacherMarksStudents()" class="p-2 border rounded-xl font-bold bg-emerald-50 outline-none">
+                            <option>Monthly Examination</option>
+                            <option>1st Term Examination</option>
+                            <option>Half Yearly Examination</option>
+                            <option>2nd Term Examination</option>
+                            <option selected>Annual Examination</option>
+                        </select>
+                    </div>
+                    <div id="t-marks-subject-hint" class="hidden bg-amber-50 border border-amber-200 text-amber-900 p-2 rounded-xl text-[10px] font-bold"></div>
+                    <div id="t-marks-list" class="space-y-2">ক্লাস সিলেক্ট করুন...</div>
+                    <button onclick="saveTeacherMarks()" class="w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-2.5 rounded-xl transition">মার্কস সেভ করুন (Draft)</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL: TEACHER PRIVATE MESSAGE / DAILY REPORT TO ONE STUDENT -->
+    <div id="t-msg-modal" class="fixed inset-0 bg-black/60 z-[150] flex items-center justify-center p-4 hidden backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl border-t-4 border-amber-500 space-y-3 max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-start border-b pb-2">
+                <div>
+                    <h3 id="t-msg-target-name" class="font-black text-emerald-950 text-sm">Student Name</h3>
+                    <p id="t-msg-target-meta" class="text-[10px] font-bold text-gray-500"></p>
+                </div>
+                <button onclick="closeTeacherMsgModal()" class="text-red-600 font-bold text-2xl leading-none">&times;</button>
+            </div>
+            <textarea id="t-msg-input" rows="3" placeholder="এই শিক্ষার্থীর জন্য আজকের রিপোর্ট বা ব্যক্তিগত মেসেজ লিখুন..." class="w-full p-3 border-2 border-emerald-200 rounded-xl text-xs outline-none focus:border-emerald-600 bg-gray-50"></textarea>
+            <button onclick="sendPrivateMessageToStudent()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 rounded-xl text-xs shadow transition"><i class="fa-solid fa-paper-plane mr-1"></i> পাঠান (শুধু এই ছাত্রের ইনবক্সে)</button>
+            <div class="border-t pt-2 overflow-y-auto flex-grow space-y-2">
+                <p class="text-[10px] font-bold text-gray-500 uppercase">এই ছাত্রকে পাঠানো আগের রিপোর্টসমূহ</p>
+                <div id="t-msg-thread" class="space-y-2 text-xs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: STUDENT SELF ATTENDANCE HISTORY -->
+    <div id="std-att-modal" class="fixed inset-0 bg-black/60 z-[150] flex items-center justify-center p-4 hidden backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl border-t-4 border-blue-600 space-y-3 max-h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-black text-emerald-950 text-sm"><i class="fa-solid fa-fingerprint text-blue-600 mr-1"></i>আমার গত ১৪ দিনের হাজিরা</h3>
+                <button onclick="document.getElementById('std-att-modal').classList.add('hidden')" class="text-red-600 font-bold text-2xl leading-none">&times;</button>
+            </div>
+            <p id="std-att-timing-hint" class="text-[10px] text-gray-500 font-semibold"></p>
+            <div id="std-att-history-list" class="divide-y overflow-y-auto flex-grow text-xs">লোড হচ্ছে...</div>
+        </div>
+    </div>
+
+    <!-- MODAL: CHANGE PASSWORD -->
+    <div id="change-pass-modal" class="fixed inset-0 bg-black/60 z-[160] flex items-center justify-center p-4 hidden backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl border-t-4 border-amber-500 space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-black text-emerald-950 text-sm"><i class="fa-solid fa-key text-amber-500 mr-1"></i>পাসওয়ার্ড পরিবর্তন</h3>
+                <button onclick="document.getElementById('change-pass-modal').classList.add('hidden')" class="text-red-600 font-bold text-2xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="submitChangePassword(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="cp-role">
+                <input type="password" id="cp-old" required placeholder="বর্তমান পাসওয়ার্ড" class="w-full p-3 border rounded-xl font-bold outline-none bg-gray-50">
+                <input type="password" id="cp-new" required minlength="4" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)" class="w-full p-3 border border-emerald-300 rounded-xl font-bold outline-none bg-emerald-50">
+                <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 rounded-xl shadow">আপডেট করুন</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQ_w0pEK81w5aFnNZnMXpjA30blQwgS1Y",
+            authDomain: "al-muhaimin-institude.firebaseapp.com",
+            databaseURL: "https://al-muhaimin-institude-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "al-muhaimin-institude",
+            storageBucket: "al-muhaimin-institude.firebasestorage.app",
+            messagingSenderId: "128413677379",
+            appId: "1:128413677379:web:40215c59666f925d28e1f6",
+            measurementId: "G-MHQKW0HM9M"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+        const DEFAULT_LOGO = "https://cdn-icons-png.flaticon.com/512/3000/3000431.png";
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function getBDDateStr(dateObj = new Date()) {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Dhaka',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(dateObj);
+        }
+        function getBDTimeStr(dateObj = new Date()) {
+            return new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Dhaka',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            }).format(dateObj);
+        }
+        function getLastBDDateList(days = 14) {
+            const dates = [];
+            const now = Date.now();
+            for (let i = 0; i < days; i++) dates.push(getBDDateStr(new Date(now - i * 86400000)));
+            return dates;
+        }
+        function formatDisplayDate(yyyyMmDd) {
+            const parts = String(yyyyMmDd || '').split('-');
+            if (parts.length !== 3) return yyyyMmDd || '';
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        function normalizeBDPhone(phone) {
+            const digits = String(phone || '').replace(/\D/g, '');
+            if (digits.length < 10) return '';
+            return digits.slice(-10);
+        }
+        function hasValidMarks(record) {
+            return record && Array.isArray(record.marks) && record.marks.some(m => String(m).trim() !== '' && String(m).trim() !== '-');
+        }
+        function evaluateEntryStatus(inTimeStr, limitHHMM) {
+            if (!inTimeStr || inTimeStr === '-' || inTimeStr === 'N/A') return 'Absent';
+            if (!limitHHMM) return 'Present';
+            const s = String(inTimeStr).trim().toUpperCase();
+            const m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/);
+            if (!m) return 'Present';
+            let h = parseInt(m[1], 10);
+            const min = parseInt(m[2], 10);
+            const ap = m[3];
+            if (ap === 'PM' && h < 12) h += 12;
+            if (ap === 'AM' && h === 12) h = 0;
+            const inMins = h * 60 + min;
+            const parts = String(limitHHMM).split(':');
+            const lh = parseInt(parts[0], 10);
+            const lm = parseInt(parts[1], 10);
+            if (isNaN(lh) || isNaN(lm)) return 'Present';
+            return inMins > (lh * 60 + lm) ? 'Late' : 'On Time';
+        }
+        function formatTime24To12(hhmm) {
+            if (!hhmm || !String(hhmm).includes(':')) return hhmm || '';
+            const parts = String(hhmm).split(':');
+            let h = parseInt(parts[0], 10);
+            const m = parts[1];
+            if (isNaN(h)) return hhmm;
+            const ap = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${String(h).padStart(2, '0')}:${m} ${ap}`;
+        }
+
+        let loggedInStudent = null;
+        let loggedInTeacher = null;
+        let legacyStudentResults = [];
+        let v2StudentResults = [];
+        let allResults = [];
+        let allFees = {};
+        let allClassSubjects = {};
+        let subjectConfig = [];
+        let studentMessages = [];
+        let currentStudentTab = 'home';
+        let loginRole = 'student';
+        let tAllStudents = [];
+        let tStudents = [];
+        let attendanceTiming = { studentInLimit: '08:15', studentOutTime: '13:30', teacherInLimit: '08:00', teacherOutTime: '14:00' };
+        let activeMsgStudent = null;
+        let activeListenerRefs = [];
+        let activeThreadRef = null;
+
+        function trackRef(ref) {
+            activeListenerRefs.push(ref);
+            return ref;
+        }
+        function detachAllSessionListeners() {
+            activeListenerRefs.forEach(r => { try { r.off(); } catch (e) {} });
+            activeListenerRefs = [];
+            if (activeThreadRef) { try { activeThreadRef.off(); } catch (e) {} activeThreadRef = null; }
+        }
+
+        function showLoading() { document.getElementById('loading-overlay').classList.remove('hidden'); }
+        function hideLoading() { document.getElementById('loading-overlay').classList.add('hidden'); }
+
+        function applyUniversalLogo(url) {
+            const src = url || DEFAULT_LOGO;
+            document.querySelectorAll('.universal-logo-target').forEach(img => img.src = src);
+            const fav = document.getElementById('dynamic-favicon');
+            if (fav) fav.href = src;
+        }
+
+        function switchScreen(screenId) {
+            ['screen-login', 'screen-recover', 'screen-main', 'screen-teacher'].forEach(s => {
+                document.getElementById(s).classList.add('hidden');
+                document.getElementById(s).classList.remove('flex');
+            });
+            const sc = document.getElementById(screenId);
+            sc.classList.remove('hidden');
+            sc.classList.add('flex');
+        }
+
+        function setLoginRole(role) {
+            loginRole = role;
+            const activeCls = "flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-800 text-white transition";
+            const inactiveCls = "flex-1 py-2 rounded-lg text-xs font-bold text-gray-600 transition";
+            ['role-student', 'rec-role-student'].forEach(id => { const el = document.getElementById(id); if (el) el.className = role === 'student' ? activeCls : inactiveCls; });
+            ['role-teacher', 'rec-role-teacher'].forEach(id => { const el = document.getElementById(id); if (el) el.className = role === 'teacher' ? activeCls : inactiveCls; });
+            const ph = role === 'teacher' ? "Teacher ID (e.g. T101)" : "Student ID (e.g. M25001)";
+            document.getElementById('login-id').placeholder = ph;
+            document.getElementById('rec-id').placeholder = ph;
+        }
+
+        // ==========================================
+        // AUTHENTICATION LOGIC (SAFE RESET SYSTEM)
+        // ==========================================
+        function handleLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value.trim().toUpperCase();
+            const pass = document.getElementById('login-pass').value.trim();
+            const node = loginRole === 'teacher' ? 'teachers/' : 'students/';
+
+            showLoading();
+            db.ref(node + id).once('value').then(snap => {
+                hideLoading();
+                if (!snap.exists()) {
+                    alert(loginRole === 'teacher' ? 'Teacher ID পাওয়া যায়নি!' : 'Student ID পাওয়া যায়নি!');
+                    return;
+                }
+                const data = snap.val();
+                if (data.status === 'Deactivated') {
+                    alert('আপনার অ্যাকাউন্টটি বন্ধ (Deactivated) করা হয়েছে!');
+                    return;
+                }
+                if (!data.password) {
+                    alert('পাসওয়ার্ড সেট করা নেই! নিচের "First Time Setup / Forgot Password?" থেকে নিজের পাসওয়ার্ড সেট করুন।');
+                    return;
+                }
+                if (data.password !== pass) {
+                    alert('ভুল পাসওয়ার্ড!');
+                    return;
+                }
+
+                if (loginRole === 'teacher') {
+                    loggedInTeacher = data;
+                    const safeSession = { id: data.id, name: data.name, designation: data.designation || '', phone: data.phone || '', status: data.status || 'Active' };
+                    localStorage.setItem('ami_teacher_session', JSON.stringify(safeSession));
+                    initTeacherDashboard();
+                } else {
+                    loggedInStudent = data;
+                    const safeSession = { id: data.id, name: data.name, class: data.class, father: data.father || '', phone: data.phone || '', accommodation: data.accommodation || '', devicePin: data.devicePin || '', photo: data.photo || '', status: data.status || 'Active' };
+                    localStorage.setItem('ami_parent_session', JSON.stringify(safeSession));
+                    initAppDashboard();
+                }
+            }).catch(() => {
+                hideLoading();
+                alert('Network error. Try again.');
+            });
+        }
+
+        function handlePasswordSetup(e) {
+            e.preventDefault();
+            const id = document.getElementById('rec-id').value.trim().toUpperCase();
+            const phone = document.getElementById('rec-phone').value.trim();
+            const newPass = document.getElementById('rec-new-pass').value.trim();
+            const node = loginRole === 'teacher' ? 'teachers/' : 'students/';
+
+            if (newPass.length < 4) {
+                alert('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
+                return;
+            }
+            const inputNorm = normalizeBDPhone(phone);
+            if (!inputNorm) {
+                alert('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন!');
+                return;
+            }
+
+            showLoading();
+            db.ref(node + id).once('value').then(snap => {
+                if (!snap.exists()) {
+                    hideLoading();
+                    alert(loginRole === 'teacher' ? 'Teacher ID পাওয়া যায়নি!' : 'Student ID পাওয়া যায়নি!');
+                    return;
+                }
+                const data = snap.val();
+                if (data.status === 'Deactivated') {
+                    hideLoading();
+                    alert('আপনার অ্যাকাউন্টটি বন্ধ (Deactivated) করা হয়েছে!');
+                    return;
+                }
+                // Safe reset rule: if password is already set, require Admin Reset first!
+                if (data.password) {
+                    hideLoading();
+                    alert('এই আইডিতে আগে থেকেই পাসওয়ার্ড সেট করা আছে।\nপাসওয়ার্ড ভুলে গেলে এডমিনের সাথে যোগাযোগ করে Reset করিয়ে নিন (+8801873138457)।');
+                    return;
+                }
+                const dbNorm = normalizeBDPhone(data.phone);
+                if (!dbNorm) {
+                    hideLoading();
+                    alert('আপনার আইডিতে কোনো সঠিক মোবাইল নম্বর সেভ নেই! এডমিনের সাথে যোগাযোগ করে নম্বর যুক্ত করিয়ে নিন।');
+                    return;
+                }
+                if (dbNorm !== inputNorm) {
+                    hideLoading();
+                    alert('মোবাইল নম্বর মাদ্রাসার রেকর্ডের সাথে মেলেনি!');
+                    return;
+                }
+
+                db.ref(node + id + '/password').set(newPass).then(() => {
+                    hideLoading();
+                    alert('পাসওয়ার্ড সফলভাবে সেট হয়েছে! এখন লগিন করুন।');
+                    document.getElementById('recover-form').reset();
+                    switchScreen('screen-login');
+                });
+            }).catch(() => { hideLoading(); alert('Network error.'); });
+        }
+
+        function openChangePasswordModal(role) {
+            document.getElementById('cp-role').value = role;
+            document.getElementById('cp-old').value = '';
+            document.getElementById('cp-new').value = '';
+            document.getElementById('change-pass-modal').classList.remove('hidden');
+        }
+
+        function submitChangePassword(e) {
+            e.preventDefault();
+            const role = document.getElementById('cp-role').value;
+            const oldPass = document.getElementById('cp-old').value.trim();
+            const newPass = document.getElementById('cp-new').value.trim();
+            const user = role === 'teacher' ? loggedInTeacher : loggedInStudent;
+            if (!user) return;
+            const node = role === 'teacher' ? 'teachers/' : 'students/';
+            showLoading();
+            db.ref(node + user.id + '/password').once('value').then(snap => {
+                if (!snap.exists() || String(snap.val()) !== oldPass) {
+                    hideLoading();
+                    alert('বর্তমান পাসওয়ার্ড ভুল!');
+                    return;
+                }
+                db.ref(node + user.id + '/password').set(newPass).then(() => {
+                    hideLoading();
+                    document.getElementById('change-pass-modal').classList.add('hidden');
+                    alert('পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!');
+                });
+            }).catch(() => { hideLoading(); alert('Network error.'); });
+        }
+
+        function logout() {
+            detachAllSessionListeners();
+            localStorage.removeItem('ami_parent_session');
+            localStorage.removeItem('ami_teacher_session');
+            loggedInStudent = null;
+            loggedInTeacher = null;
+            legacyStudentResults = [];
+            v2StudentResults = [];
+            allResults = [];
+            studentMessages = [];
+            tAllStudents = [];
+            tStudents = [];
+            document.getElementById('login-pass').value = '';
+            switchScreen('screen-login');
+        }
+
+        // ==========================================
+        // STUDENT DASHBOARD (STRICTLY SELF-ONLY DATA)
+        // ==========================================
+        function initAppDashboard() {
+            detachAllSessionListeners();
+            switchScreen('screen-main');
+            updateStudentHeaderUI();
+            fetchAppData();
+            switchAppTab('home');
+        }
+
+        function updateStudentHeaderUI() {
+            document.getElementById('dash-student-name').innerText = loggedInStudent.name;
+            document.getElementById('dash-student-id').innerText = loggedInStudent.id;
+            document.getElementById('dash-student-class').innerText = loggedInStudent.class;
+            document.getElementById('diary-class-label').innerText = loggedInStudent.class;
+            document.getElementById('dash-student-photo').src = loggedInStudent.photo || DEFAULT_AVATAR;
+
+            document.getElementById('prof-father').innerText = loggedInStudent.father || 'N/A';
+            document.getElementById('prof-phone').innerText = loggedInStudent.phone || 'N/A';
+            document.getElementById('prof-acc').innerText = loggedInStudent.accommodation || 'N/A';
+            document.getElementById('prof-pin').innerText = loggedInStudent.devicePin || 'Not Assigned';
+            document.getElementById('prof-status').innerText = loggedInStudent.status || 'Active';
+        }
+
+        function mergeAndRenderStudentResults() {
+            const merged = new Map();
+            legacyStudentResults.forEach(r => {
+                if (hasValidMarks(r)) merged.set(`${r.session || '2026'}_${r.exam || ''}`, r);
+            });
+            v2StudentResults.forEach(r => {
+                if (hasValidMarks(r)) merged.set(`${r.session || '2026'}_${r.exam || ''}`, r);
+            });
+            allResults = Array.from(merged.values()).sort((a, b) => (b.session || '').localeCompare(a.session || ''));
+            renderResults();
+        }
+
+        function fetchAppData() {
+            const myId = loggedInStudent.id;
+            const myClass = loggedInStudent.class;
+
+            // Timing config
+            trackRef(db.ref('settings/attendanceTiming')).on('value', snap => {
+                if (snap.exists()) attendanceTiming = Object.assign(attendanceTiming, snap.val());
+                renderStudentTodayAttendance();
+            });
+
+            // Notices
+            db.ref('notices').limitToLast(5).once('value', snap => {
+                const list = document.getElementById('app-notice-list');
+                if (snap.exists()) {
+                    const systemNotices = Object.values(snap.val()).reverse();
+                    list.innerHTML = systemNotices.map(n => `
+                        <li class="py-2.5 border-b border-gray-100 last:border-0">
+                            <span class="text-[9px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 mb-1 inline-block">${escapeHtml(n.date)}</span>
+                            <h4 class="font-bold text-emerald-950">${escapeHtml(n.title)}</h4>
+                            <p class="text-gray-600 mt-1 text-[11px] leading-relaxed whitespace-pre-wrap">${escapeHtml(n.details)}</p>
+                        </li>
+                    `).join('');
+                }
+            });
+
+            // Subject config
+            db.ref('settings/classSubjects').once('value', snap => {
+                if (snap.exists()) {
+                    allClassSubjects = snap.val();
+                    subjectConfig = allClassSubjects[myClass] || [];
+                }
+                renderResults();
+            });
+
+            // Results (legacy + v2)
+            db.ref('results').orderByChild('id').equalTo(myId).once('value', snap => {
+                legacyStudentResults = snap.exists() ? Object.values(snap.val()) : [];
+                mergeAndRenderStudentResults();
+            });
+            db.ref('results_v2').once('value', snap => {
+                v2StudentResults = [];
+                if (snap.exists()) {
+                    Object.values(snap.val()).forEach(examGroup => {
+                        if (examGroup && examGroup[myId]) v2StudentResults.push(examGroup[myId]);
+                    });
+                }
+                mergeAndRenderStudentResults();
+            });
+
+            // Fees
+            db.ref('fees').once('value', snap => {
+                if (snap.exists()) {
+                    allFees = snap.val();
+                    renderFees();
+                }
+            });
+
+            // Self-Only Today Fingerprint Attendance (strictly attendance/students/{todayBD}/{myId})
+            const todayBD = getBDDateStr();
+            trackRef(db.ref(`attendance/students/${todayBD}/${myId}`)).on('value', snap => {
+                window._myTodayStudentAtt = snap.exists() ? snap.val() : null;
+                renderStudentTodayAttendance();
+            });
+
+            // Class-Specific Single Diary (strictly diaries/{myClass})
+            const diaryRef = trackRef(db.ref(`diaries/${myClass}`).orderByKey().limitToLast(5));
+            diaryRef.on('value', snap => {
+                const box = document.getElementById('student-diary-box');
+                const dateBadge = document.getElementById('student-diary-date');
+                const meta = document.getElementById('student-diary-meta');
+                if (!snap.exists()) {
+                    box.innerHTML = '<p class="text-gray-400">এই ক্লাসের জন্য এখনো কোনো ডায়েরি দেওয়া হয়নি।</p>';
+                    dateBadge.innerText = '';
+                    meta.classList.add('hidden');
+                    return;
+                }
+                const entries = snap.val();
+                const keys = Object.keys(entries).sort();
+                const chosenKey = entries[todayBD] ? todayBD : keys[keys.length - 1];
+                const item = entries[chosenKey];
+                const isToday = chosenKey === todayBD;
+                dateBadge.innerText = `${isToday ? 'আজ' : 'সর্বশেষ'}: ${formatDisplayDate(chosenKey)}`;
+                box.innerText = item.text || '';
+                if (item.updatedBy || item.updatedAt) {
+                    meta.innerText = `আপডেট: ${item.updatedBy || 'Teacher'}${item.updatedAt ? ' • ' + item.updatedAt : ''}`;
+                    meta.classList.remove('hidden');
+                } else {
+                    meta.classList.add('hidden');
+                }
+            });
+
+            // 1-to-1 Private Inbox (strictly messages/{myId})
+            const msgRef = trackRef(db.ref(`messages/${myId}`));
+            msgRef.on('value', snap => {
+                studentMessages = snap.exists() ? Object.values(snap.val()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)) : [];
+                renderStudentInbox();
+                if (currentStudentTab === 'inbox') markStudentMessagesRead();
+            });
+        }
+
+        function renderStudentTodayAttendance() {
+            const attBox = document.getElementById('home-att-status');
+            if (!attBox) return;
+            const a = window._myTodayStudentAtt;
+            if (!a || !a.in_time) {
+                attBox.innerHTML = `<span class="text-red-600">Absent / Not Punched</span>`;
+                return;
+            }
+            const st = evaluateEntryStatus(a.in_time, attendanceTiming.studentInLimit);
+            const badgeColor = st === 'Late' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-700';
+            attBox.innerHTML = `In: ${escapeHtml(a.in_time)}<br>Out: ${escapeHtml(a.out_time || '-')}<br><span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-black ${badgeColor}">${st}</span>`;
+        }
+
+        function openStudentAttHistory() {
+            if (!loggedInStudent) return;
+            const modal = document.getElementById('std-att-modal');
+            const list = document.getElementById('std-att-history-list');
+            document.getElementById('std-att-timing-hint').innerText = `নির্ধারিত প্রবেশ সময়: ${formatTime24To12(attendanceTiming.studentInLimit)} • ছুটি: ${formatTime24To12(attendanceTiming.studentOutTime)}`;
+            list.innerHTML = '<p class="text-center py-4 text-gray-400">লোড হচ্ছে...</p>';
+            modal.classList.remove('hidden');
+
+            const dates = getLastBDDateList(14);
+            Promise.all(dates.map(d =>
+                db.ref(`attendance/students/${d}/${loggedInStudent.id}`).once('value').then(snap => ({ date: d, data: snap.exists() ? snap.val() : null }))
+            )).then(rows => {
+                list.innerHTML = rows.map(r => {
+                    if (!r.data || !r.data.in_time) {
+                        return `<div class="py-2 flex justify-between items-center"><span class="font-bold text-gray-700">${formatDisplayDate(r.date)}</span><span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">Absent</span></div>`;
+                    }
+                    const st = evaluateEntryStatus(r.data.in_time, attendanceTiming.studentInLimit);
+                    const cls = st === 'Late' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-700';
+                    return `<div class="py-2 flex justify-between items-center gap-2"><div><span class="font-bold text-gray-800 block">${formatDisplayDate(r.date)}</span><span class="text-[10px] text-gray-500">In: ${escapeHtml(r.data.in_time)} | Out: ${escapeHtml(r.data.out_time || '-')}</span></div><span class="${cls} px-2 py-0.5 rounded-full text-[10px] font-bold">${st}</span></div>`;
+                }).join('');
+            });
+        }
+
+        function renderStudentInbox() {
+            const box = document.getElementById('student-inbox-list');
+            const badge = document.getElementById('nav-inbox-badge');
+            const unread = studentMessages.filter(m => !m.read).length;
+
+            if (unread > 0) {
+                badge.innerText = unread > 9 ? '9+' : unread;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (studentMessages.length === 0) {
+                box.innerHTML = '<p class="text-gray-400 text-sm text-center py-6 bg-white rounded-2xl border">কোনো মেসেজ বা দৈনিক রিপোর্ট আসেনি।</p>';
+                return;
+            }
+
+            box.innerHTML = studentMessages.map(m => `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border ${m.read ? 'border-gray-100' : 'border-l-4 border-l-amber-500 border-amber-200 bg-amber-50/30'}">
+                    <div class="flex justify-between items-center mb-1.5 gap-2">
+                        <span class="font-bold text-emerald-900 text-xs"><i class="fa-solid fa-chalkboard-user text-amber-500 mr-1"></i>${escapeHtml(m.teacherName || 'Teacher')}</span>
+                        <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap">${formatDisplayDate(m.date)} ${escapeHtml(m.time || '')}</span>
+                    </div>
+                    <p class="text-xs text-gray-800 leading-relaxed whitespace-pre-wrap">${escapeHtml(m.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function markStudentMessagesRead() {
+            if (!loggedInStudent) return;
+            const updates = {};
+            studentMessages.forEach(m => {
+                if (!m.read && m.id) updates[`messages/${loggedInStudent.id}/${m.id}/read`] = true;
+            });
+            if (Object.keys(updates).length > 0) db.ref().update(updates);
+        }
+
+        function switchAppTab(tabId) {
+            currentStudentTab = tabId;
+            ['home', 'inbox', 'results', 'fees', 'profile'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-emerald-700');
+                navBtn.classList.add('text-gray-400');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.remove('text-gray-400');
+            activeBtn.classList.add('text-emerald-700');
+            if (tabId === 'inbox') markStudentMessagesRead();
+        }
+
+        // ==========================================
+        // TEACHER DASHBOARD (PRIVATE SELF-ATTENDANCE + DIARY + 1-to-1 INBOX)
+        // ==========================================
+        function initTeacherDashboard() {
+            detachAllSessionListeners();
+            switchScreen('screen-teacher');
+            if (loggedInTeacher) {
+                document.getElementById('teacher-dash-info').innerText = `${loggedInTeacher.name} (${loggedInTeacher.id})${loggedInTeacher.designation ? ' • ' + loggedInTeacher.designation : ''}`;
+            }
+            document.getElementById('t-diary-date').value = getBDDateStr();
+            document.getElementById('t-att-today-date').innerText = formatDisplayDate(getBDDateStr());
+
+            db.ref('settings/classSubjects').once('value', snap => {
+                if (snap.exists()) allClassSubjects = snap.val();
+            });
+            trackRef(db.ref('settings/attendanceTiming')).on('value', snap => {
+                if (snap.exists()) attendanceTiming = Object.assign(attendanceTiming, snap.val());
+                loadMyTeacherAttendance();
+            });
+            trackRef(db.ref('students')).on('value', snap => {
+                tAllStudents = snap.exists() ? Object.values(snap.val()).filter(Boolean) : [];
+                renderTeacherStudentsDirectory();
+            });
+
+            switchTeacherTab('diary');
+            loadTeacherDiary();
+            loadMyTeacherAttendance();
+        }
+
+        function switchTeacherTab(t) {
+            ['diary', 'students', 'att', 'marks'].forEach(x => {
+                document.getElementById('t-tab-' + x).classList.add('hidden');
+                document.getElementById('t-btn-' + x).className = "flex-1 py-2.5 px-2 border-b-2 border-transparent whitespace-nowrap";
+            });
+            document.getElementById('t-tab-' + t).classList.remove('hidden');
+            document.getElementById('t-btn-' + t).className = "flex-1 py-2.5 px-2 border-b-2 border-amber-400 text-amber-300 whitespace-nowrap";
+            if (t === 'att') loadMyTeacherAttendance();
+            if (t === 'students') renderTeacherStudentsDirectory();
+        }
+
+        // Single Class Diary (no subject field)
+        function loadTeacherDiary() {
+            const cls = document.getElementById('t-diary-class').value;
+            const dateStr = document.getElementById('t-diary-date').value || getBDDateStr();
+            document.getElementById('t-diary-date').value = dateStr;
+
+            db.ref(`diaries/${cls}/${dateStr}`).once('value', snap => {
+                const statusEl = document.getElementById('t-diary-status');
+                const textarea = document.getElementById('t-diary-text');
+                if (snap.exists()) {
+                    const d = snap.val();
+                    textarea.value = d.text || '';
+                    statusEl.innerText = `সর্বশেষ আপডেট: ${d.updatedBy || 'Teacher'}${d.updatedAt ? ' (' + d.updatedAt + ')' : ''} — নিচে নতুন লাইন যোগ করে সেভ করতে পারেন।`;
+                } else {
+                    textarea.value = '';
+                    statusEl.innerText = `${formatDisplayDate(dateStr)} তারিখে এই ক্লাসের কোনো ডায়েরি এখনো লেখা হয়নি।`;
+                }
+            });
+
+            db.ref(`diaries/${cls}`).orderByKey().limitToLast(5).once('value', snap => {
+                const box = document.getElementById('t-diary-recent');
+                if (!snap.exists()) { box.innerHTML = '<p class="text-gray-400">কোনো পুরনো ডায়েরি নেই।</p>'; return; }
+                const entries = Object.entries(snap.val()).sort((a, b) => b[0].localeCompare(a[0]));
+                box.innerHTML = entries.map(([dKey, dVal]) => `
+                    <button type="button" onclick="document.getElementById('t-diary-date').value='${dKey}'; loadTeacherDiary();" class="w-full text-left bg-gray-50 hover:bg-emerald-50 border rounded-lg p-2">
+                        <span class="font-bold text-emerald-800">${formatDisplayDate(dKey)}</span>
+                        <span class="text-gray-600 block truncate">${escapeHtml((dVal.text || '').replace(/\n/g, ' '))}</span>
+                    </button>
+                `).join('');
+            });
+        }
+
+        function saveClassDiary() {
+            const cls = document.getElementById('t-diary-class').value;
+            const dateStr = document.getElementById('t-diary-date').value || getBDDateStr();
+            const text = document.getElementById('t-diary-text').value.trim();
+            if (!text) return alert('ডায়েরির লেখা দিন!');
+            const payload = {
+                text,
+                date: dateStr,
+                updatedBy: loggedInTeacher ? loggedInTeacher.name : 'Teacher',
+                updatedById: loggedInTeacher ? loggedInTeacher.id : '',
+                updatedAt: getBDTimeStr()
+            };
+            db.ref(`diaries/${cls}/${dateStr}`).set(payload).then(() => {
+                alert(`${cls}-এর (${formatDisplayDate(dateStr)}) ডায়েরি সেভ হয়েছে!`);
+                loadTeacherDiary();
+            });
+        }
+
+        // Student IDs Directory & 1-to-1 Private Inbox
+        function renderTeacherStudentsDirectory() {
+            const box = document.getElementById('t-std-directory-list');
+            if (!box) return;
+            const clsFilter = document.getElementById('t-std-filter-class').value;
+            const q = document.getElementById('t-std-search').value.trim().toUpperCase();
+
+            let list = tAllStudents.filter(s => s.status !== 'Deactivated');
+            if (clsFilter !== 'ALL') list = list.filter(s => s.class === clsFilter);
+            if (q) list = list.filter(s => String(s.id).toUpperCase().includes(q) || String(s.name).toUpperCase().includes(q));
+            list.sort((a, b) => (parseInt(String(a.id).replace(/\D/g, '')) || 0) - (parseInt(String(b.id).replace(/\D/g, '')) || 0));
+
+            if (list.length === 0) {
+                box.innerHTML = '<div class="bg-white rounded-xl p-5 text-center text-gray-400 font-bold border">কোনো শিক্ষার্থী পাওয়া যায়নি।</div>';
+                return;
+            }
+
+            box.innerHTML = list.map(s => `
+                <div class="bg-white p-3 rounded-2xl border shadow-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${s.photo || DEFAULT_AVATAR}" class="w-10 h-10 rounded-full object-cover border border-emerald-500 shrink-0">
+                        <div class="min-w-0">
+                            <p class="font-bold text-emerald-950 truncate">${escapeHtml(s.name)}</p>
+                            <p class="text-[10px] font-bold text-gray-500">ID: <span class="text-emerald-800">${escapeHtml(s.id)}</span> • ${escapeHtml(s.class)}</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openTeacherMsgModal('${s.id}')" class="bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-2 rounded-xl text-[10px] font-bold whitespace-nowrap shrink-0 shadow">
+                        <i class="fa-solid fa-envelope mr-1"></i> রিপোর্ট
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openTeacherMsgModal(studentId) {
+            const s = tAllStudents.find(x => x.id === studentId);
+            if (!s) return;
+            activeMsgStudent = s;
+            document.getElementById('t-msg-target-name').innerText = s.name;
+            document.getElementById('t-msg-target-meta').innerText = `ID: ${s.id} • Class: ${s.class} • Mobile: ${s.phone || 'N/A'}`;
+            document.getElementById('t-msg-input').value = '';
+            document.getElementById('t-msg-modal').classList.remove('hidden');
+
+            if (activeThreadRef) { try { activeThreadRef.off(); } catch (e) {} }
+            activeThreadRef = db.ref(`messages/${s.id}`);
+            activeThreadRef.on('value', snap => {
+                const threadBox = document.getElementById('t-msg-thread');
+                if (!snap.exists()) {
+                    threadBox.innerHTML = '<p class="text-gray-400 text-center py-3">এই ছাত্রকে এখনো কোনো রিপোর্ট পাঠানো হয়নি।</p>';
+                    return;
+                }
+                const msgs = Object.values(snap.val()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                threadBox.innerHTML = msgs.map(m => `
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 space-y-1">
+                        <div class="flex justify-between items-center text-[9px] font-bold text-gray-500">
+                            <span>${escapeHtml(m.teacherName || 'Teacher')} • ${formatDisplayDate(m.date)} ${escapeHtml(m.time || '')}</span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="${m.read ? 'text-emerald-700' : 'text-amber-700'}">${m.read ? 'Seen' : 'Sent'}</span>
+                                <button type="button" onclick="deleteSentReport('${s.id}','${m.id}')" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                            </span>
+                        </div>
+                        <p class="text-gray-800 whitespace-pre-wrap">${escapeHtml(m.text)}</p>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function closeTeacherMsgModal() {
+            document.getElementById('t-msg-modal').classList.add('hidden');
+            if (activeThreadRef) { try { activeThreadRef.off(); } catch (e) {} activeThreadRef = null; }
+            activeMsgStudent = null;
+        }
+
+        function sendPrivateMessageToStudent() {
+            if (!activeMsgStudent || !loggedInTeacher) return;
+            const text = document.getElementById('t-msg-input').value.trim();
+            if (!text) return alert('রিপোর্ট বা মেসেজ লিখুন!');
+            const msgRef = db.ref(`messages/${activeMsgStudent.id}`).push();
+            const payload = {
+                id: msgRef.key,
+                studentId: activeMsgStudent.id,
+                studentName: activeMsgStudent.name,
+                studentClass: activeMsgStudent.class,
+                teacherId: loggedInTeacher.id,
+                teacherName: loggedInTeacher.name,
+                text,
+                date: getBDDateStr(),
+                time: getBDTimeStr(),
+                timestamp: Date.now(),
+                read: false
+            };
+            msgRef.set(payload).then(() => {
+                document.getElementById('t-msg-input').value = '';
+                alert(`${activeMsgStudent.name}-এর ইনবক্সে রিপোর্ট পাঠানো হয়েছে!`);
+            });
+        }
+
+        function deleteSentReport(studentId, msgId) {
+            if (confirm('এই রিপোর্টটি মুছে ফেলবেন?')) {
+                db.ref(`messages/${studentId}/${msgId}`).remove();
+            }
+        }
+
+        // Strict Self-Only Teacher Fingerprint Attendance
+        function loadMyTeacherAttendance() {
+            if (!loggedInTeacher) return;
+            const myId = loggedInTeacher.id;
+            const todayBD = getBDDateStr();
+            document.getElementById('t-att-timing-hint').innerText = `নির্ধারিত উপস্থিতি: ${formatTime24To12(attendanceTiming.teacherInLimit)} • ছুটি: ${formatTime24To12(attendanceTiming.teacherOutTime)}`;
+
+            const dates = getLastBDDateList(14);
+            Promise.all(dates.map(d =>
+                db.ref(`attendance/teachers/${d}/${myId}`).once('value').then(snap => ({ date: d, data: snap.exists() ? snap.val() : null }))
+            )).then(rows => {
+                const todayRec = rows[0] ? rows[0].data : null;
+                const todayCard = document.getElementById('t-att-today-card');
+                if (!todayRec || !todayRec.in_time) {
+                    todayCard.innerHTML = `<span class="text-red-600 font-black text-sm">আজ এখনো পাঞ্চ হয়নি / Absent</span>`;
+                } else {
+                    const st = evaluateEntryStatus(todayRec.in_time, attendanceTiming.teacherInLimit);
+                    const cls = st === 'Late' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-700';
+                    todayCard.innerHTML = `
+                        <div class="grid grid-cols-2 gap-3 mb-2">
+                            <div class="bg-white p-2 rounded-lg border"><span class="text-[10px] text-gray-500 font-bold block">In Time</span><span class="text-base font-black text-emerald-950">${escapeHtml(todayRec.in_time)}</span></div>
+                            <div class="bg-white p-2 rounded-lg border"><span class="text-[10px] text-gray-500 font-bold block">Out Time</span><span class="text-base font-black text-emerald-950">${escapeHtml(todayRec.out_time || '-')}</span></div>
+                        </div>
+                        <span class="${cls} px-3 py-1 rounded-full text-[10px] font-black">${st}</span>
+                    `;
+                }
+
+                const histBox = document.getElementById('t-att-history-list');
+                histBox.innerHTML = rows.map(r => {
+                    if (!r.data || !r.data.in_time) {
+                        return `<div class="py-2 flex justify-between items-center"><span class="font-bold text-gray-700">${formatDisplayDate(r.date)}</span><span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">Absent</span></div>`;
+                    }
+                    const st = evaluateEntryStatus(r.data.in_time, attendanceTiming.teacherInLimit);
+                    const cls = st === 'Late' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-700';
+                    return `<div class="py-2 flex justify-between items-center gap-2"><div><span class="font-bold text-gray-800 block">${formatDisplayDate(r.date)}</span><span class="text-[10px] text-gray-500">In: ${escapeHtml(r.data.in_time)} | Out: ${escapeHtml(r.data.out_time || '-')}</span></div><span class="${cls} px-2 py-0.5 rounded-full text-[10px] font-bold">${st}</span></div>`;
+                }).join('');
+            });
+        }
+
+        // Teacher Marks Entry (Draft-safe + overwrite warning)
+        function loadTeacherMarksStudents() {
+            const session = document.getElementById('t-marks-session').value;
+            const cls = document.getElementById('t-marks-class').value;
+            const exam = document.getElementById('t-marks-exam').value;
+            const hintBox = document.getElementById('t-marks-subject-hint');
+            if (!cls) {
+                hintBox.classList.add('hidden');
+                document.getElementById('t-marks-list').innerHTML = 'ক্লাস সিলেক্ট করুন...';
+                return;
+            }
+            const subs = allClassSubjects[cls] || [];
+            if (subs.length > 0) {
+                hintBox.innerText = 'বিষয়ের সিরিয়াল (কমা দিয়ে লিখুন): ' + subs.map((s, i) => `${i + 1}. ${s.name}`).join(', ');
+                hintBox.classList.remove('hidden');
+            } else {
+                hintBox.classList.add('hidden');
+            }
+
+            const key = `${session}_${exam}_${cls}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+            Promise.all([
+                db.ref('students').orderByChild('class').equalTo(cls).once('value'),
+                db.ref('results_v2/' + key).once('value')
+            ]).then(([sSnap, rSnap]) => {
+                tStudents = sSnap.exists() ? Object.values(sSnap.val()).filter(s => s.status !== 'Deactivated') : [];
+                tStudents.sort((a, b) => (parseInt(String(a.id).replace(/\D/g, '')) || 0) - (parseInt(String(b.id).replace(/\D/g, '')) || 0));
+                const existing = rSnap.exists() ? rSnap.val() : {};
+
+                document.getElementById('t-marks-list').innerHTML = tStudents.map(s => {
+                    const prevMarks = existing[s.id] && Array.isArray(existing[s.id].marks) ? existing[s.id].marks.join(',') : '';
+                    return `<div class="flex items-center justify-between border-b pb-1.5 gap-2"><span class="truncate"><b>${escapeHtml(s.id)}</b> - ${escapeHtml(s.name)}</span><input type="text" id="tm-${escapeHtml(s.id)}" value="${escapeHtml(prevMarks)}" placeholder="80,75,90..." class="w-28 p-1.5 border rounded text-center font-bold shrink-0"></div>`;
+                }).join('') || 'এই ক্লাসে কোনো শিক্ষার্থী নেই।';
+            });
+        }
+
+        async function saveTeacherMarks() {
+            const session = document.getElementById('t-marks-session').value;
+            const cls = document.getElementById('t-marks-class').value;
+            const exam = document.getElementById('t-marks-exam').value;
+            if (!cls) return alert('ক্লাস সিলেক্ট করুন!');
+
+            const key = `${session}_${exam}_${cls}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const snap = await db.ref('results_v2/' + key).once('value');
+            const existing = snap.exists() ? snap.val() : {};
+
+            const updates = {};
+            let count = 0;
+            let overwriteCount = 0;
+
+            tStudents.forEach(s => {
+                const val = document.getElementById('tm-' + s.id)?.value.trim();
+                if (val) {
+                    if (hasValidMarks(existing[s.id])) overwriteCount++;
+                    updates[s.id] = {
+                        id: s.id,
+                        name: s.name,
+                        class: cls,
+                        session,
+                        exam,
+                        marks: val.split(',').map(x => x.trim()),
+                        completed: existing[s.id]?.completed === true
+                    };
+                    count++;
+                }
+            });
+
+            if (count === 0) return alert('অন্তত একজন শিক্ষার্থীর মার্কস লিখুন!');
+            if (overwriteCount > 0) {
+                const ok = confirm(`সতর্কতা: ${overwriteCount} জন শিক্ষার্থীর মার্কস আগে থেকেই সেভ করা আছে! আপডেট করতে চান?`);
+                if (!ok) return;
+            }
+
+            db.ref('results_v2/' + key).update(updates).then(() => {
+                alert(`${count} জন শিক্ষার্থীর মার্কস সেভ হয়েছে!`);
+            }).catch(() => alert('সেভ করতে সমস্যা হয়েছে, আবার চেষ্টা করুন।'));
+        }
+
+        // ==========================================
+        // RENDER LOGIC (RESULTS & FEES — BUG-FIXED)
+        // ==========================================
+        function getGradePoint(percentage) {
+            if (percentage >= 80) return { point: 5.00, isFail: false };
+            if (percentage >= 70) return { point: 4.00, isFail: false };
+            if (percentage >= 60) return { point: 3.50, isFail: false };
+            if (percentage >= 50) return { point: 3.00, isFail: false };
+            if (percentage >= 40) return { point: 2.00, isFail: false };
+            if (percentage >= 33) return { point: 1.00, isFail: false };
+            return { point: 0.00, isFail: true };
+        }
+        function getLetterGrade(gpa) {
+            if (gpa >= 5.00) return 'A+'; if (gpa >= 4.00) return 'A';
+            if (gpa >= 3.50) return 'A-'; if (gpa >= 3.00) return 'B';
+            if (gpa >= 2.00) return 'C'; if (gpa >= 1.00) return 'D'; return 'F';
+        }
+
+        function renderResults() {
+            const container = document.getElementById('app-results-container');
+            if (allResults.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">No results published yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = allResults.map(r => {
+                let total = 0, mainSum = 0, mainCount = 0, bonus = 0, hasFail = false;
+                const activeConfig = allClassSubjects[r.class] || subjectConfig;
+                let marksHTML = '';
+                (r.marks || []).forEach((mark, idx) => {
+                    const raw = String(mark).trim();
+                    if (raw === '' || raw === '-') return;
+                    const sub = activeConfig[idx] || { name: `Subject ${idx + 1}`, full: 100, type: 'Main' };
+                    const num = parseFloat(raw);
+                    if (isNaN(num)) return;
+                    total += num;
+                    const pct = (num / (sub.full || 100)) * 100;
+                    const { point, isFail } = getGradePoint(pct);
+                    let lg = getLetterGrade(point); if (isFail) lg = 'F';
+                    if (sub.type === 'Optional') { bonus += Math.max(0, point - 2); }
+                    else { mainSum += point; mainCount++; if (isFail) hasFail = true; }
+                    marksHTML += `<div class="flex justify-between py-1 border-b border-gray-50 last:border-0"><span class="text-gray-600">${escapeHtml(sub.name)}</span><span class="font-bold text-emerald-950">${escapeHtml(raw)} <span class="text-[9px] bg-gray-100 text-gray-500 px-1 rounded ml-1">${lg}</span></span></div>`;
+                });
+
+                let gpa = hasFail || mainCount === 0 ? 0 : (mainSum / mainCount) + (bonus / mainCount);
+                if (gpa > 5) gpa = 5;
+                const finalGrade = hasFail ? 'F' : getLetterGrade(gpa);
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+                        <div class="flex justify-between items-center mb-3 pb-2 border-b border-emerald-100">
+                            <span class="font-black text-emerald-900">${escapeHtml(r.exam)} <span class="text-xs font-semibold text-gray-500">(${escapeHtml(r.session || '2026')})</span></span>
+                            <span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-[10px] font-bold">GPA: ${gpa.toFixed(2)}</span>
+                        </div>
+                        <div class="text-xs space-y-1 mb-3">${marksHTML}</div>
+                        <div class="bg-emerald-50 rounded-lg p-2 flex justify-between items-center text-xs font-bold text-emerald-950">
+                            <span>Total Marks: ${total}</span>
+                            <span>Grade: <span class="text-emerald-700 text-sm">${finalGrade}</span></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFees() {
+            const container = document.getElementById('app-fees-container');
+            let totalDueAccumulated = 0;
+            const myFees = [];
+            const clsKey = loggedInStudent.class.replace(/\s+/g, '_').toUpperCase();
+
+            // Strict endsWith match so "CLASS_1" NEVER matches "CLASS_10"!
+            Object.keys(allFees).forEach(monthKey => {
+                if (monthKey.endsWith('_' + clsKey)) {
+                    if (allFees[monthKey] && allFees[monthKey][loggedInStudent.id]) {
+                        myFees.push({ monthKey, data: allFees[monthKey][loggedInStudent.id] });
+                    }
+                }
+            });
+
+            if (myFees.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">No fee records found.</p>';
+                document.getElementById('fee-total-due-badge').innerText = 'Total Due: ৳ 0';
+                document.getElementById('home-due-amount').innerText = '৳ 0';
+                document.getElementById('nav-due-dot').classList.add('hidden');
+                return;
+            }
+
+            myFees.reverse();
+            container.innerHTML = myFees.map(f => {
+                const rawLabel = f.monthKey.slice(0, -(clsKey.length + 1)).replace(/_/g, ' ');
+                const base = parseFloat(f.data.base || f.data.fee) || 0;
+                const ext = parseFloat(f.data.extraAmount) || 0;
+                const extName = f.data.extraName || 'Extra';
+                const total = base + ext;
+                const paid = parseFloat(f.data.paid) || 0;
+                const due = Math.max(0, total - paid);
+                totalDueAccumulated += due;
+
+                let statusBadge = `<span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-[10px] font-bold">Unpaid</span>`;
+                if (total > 0) {
+                    if (paid >= total) statusBadge = `<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-[10px] font-bold">Paid</span>`;
+                    else if (paid > 0) statusBadge = `<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[10px] font-bold">Partial Due</span>`;
+                }
+
+                const extraHTML = ext > 0 ? `<div class="flex justify-between py-1 border-b border-dashed border-gray-100"><span class="text-gray-500">${escapeHtml(extName)}</span><span class="font-bold text-gray-800">৳ ${ext}</span></div>` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+                        <div class="flex justify-between items-center mb-2 pb-2 border-b border-gray-100">
+                            <span class="font-black text-emerald-950">${escapeHtml(rawLabel)}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="text-xs space-y-1 mb-3">
+                            <div class="flex justify-between py-1 border-b border-dashed border-gray-100"><span class="text-gray-500">Tuition Fee</span><span class="font-bold text-gray-800">৳ ${base}</span></div>
+                            ${extraHTML}
+                            <div class="flex justify-between py-1 border-b border-dashed border-gray-100"><span class="font-bold text-emerald-800">Amount Paid</span><span class="font-black text-emerald-700">৳ ${paid}</span></div>
+                        </div>
+                        <div class="bg-${due > 0 ? 'red' : 'green'}-50 rounded-lg p-2 flex justify-between items-center text-xs font-bold text-${due > 0 ? 'red' : 'green'}-800">
+                            <span>${due > 0 ? 'Current Due' : 'Fully Paid'}</span>
+                            <span class="text-sm">৳ ${due}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('fee-total-due-badge').innerText = `Total Due: ৳ ${totalDueAccumulated}`;
+            document.getElementById('home-due-amount').innerText = `৳ ${totalDueAccumulated}`;
+            const redDot = document.getElementById('nav-due-dot');
+            if (totalDueAccumulated > 0) redDot.classList.remove('hidden');
+            else redDot.classList.add('hidden');
+        }
+
+        // ==========================================
+        // APP LIFECYCLE (WITH LIVE STATUS GUARD FOR BOTH ROLES)
+        // ==========================================
+        window.onload = function() {
+            db.ref('settings/universalLogo').on('value', snap => {
+                if (snap.exists()) applyUniversalLogo(snap.val());
+            });
+
+            const teacherSession = localStorage.getItem('ami_teacher_session');
+            const studentSession = localStorage.getItem('ami_parent_session');
+
+            if (teacherSession) {
+                loggedInTeacher = JSON.parse(teacherSession);
+                initTeacherDashboard();
+                db.ref('teachers/' + loggedInTeacher.id).once('value', snap => {
+                    if (!snap.exists() || snap.val().status === 'Deactivated') {
+                        alert('আপনার টিচার অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।');
+                        logout();
+                    } else {
+                        const fresh = snap.val();
+                        loggedInTeacher = fresh;
+                        document.getElementById('teacher-dash-info').innerText = `${fresh.name} (${fresh.id})${fresh.designation ? ' • ' + fresh.designation : ''}`;
+                    }
+                });
+            } else if (studentSession) {
+                loggedInStudent = JSON.parse(studentSession);
+                initAppDashboard();
+                db.ref('students/' + loggedInStudent.id).once('value', snap => {
+                    if (!snap.exists() || snap.val().status === 'Deactivated') {
+                        alert('আপনার শিক্ষার্থী অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।');
+                        logout();
+                    } else {
+                        const fresh = snap.val();
+                        const classChanged = fresh.class !== loggedInStudent.class;
+                        loggedInStudent = fresh;
+                        updateStudentHeaderUI();
+                        if (classChanged) {
+                            detachAllSessionListeners();
+                            fetchAppData();
+                        }
+                    }
+                });
+            } else {
+                switchScreen('screen-login');
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AL MUHAIMIN INSTITUTE</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="AL MUHAIMIN INSTITUTE (আল মুহাইমিন ইনস্টিটিউট) - জ্ঞান, আদর্শ ও নৈতিকতার সমন্বয়ে আলোকিত প্রজন্ম গড়ার প্রত্যয়। 102, Nawab Siraj-Ud-Daula Road, Chandanpura, Chawkbazar, Chattogram, Bangladesh.">
+    <meta name="keywords" content="AL MUHAIMIN INSTITUTE, আল মুহাইমিন ইনস্টিটিউট, Chawkbazar, Chandanpura, Chattogram">
+    <meta name="author" content="Maulana Jasim Uddin">
+
+    <!-- Open Graph Tags for Social Media Preview -->
+    <meta property="og:title" content="AL MUHAIMIN INSTITUTE">
+    <meta property="og:description" content="AL MUHAIMIN INSTITUTE - জ্ঞান, আদর্শ ও নৈতিকতার সমন্বয়ে আলোকিত প্রজন্ম গড়ার প্রত্যয়। 102, Nawab Siraj-Ud-Daula Road, Chandanpura, Chawkbazar, Chattogram, Bangladesh.">
+    <meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/3000/3000431.png">
+    <meta property="og:type" content="website">
+
+    <!-- Dynamic Favicon -->
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3000/3000431.png">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js CDN for Direct PDF Downloading -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.13.0/html2pdf.bundle.min.js"></script>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@300;400;500;600;700;800&family=Cinzel:wght@700;800;900&family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Amiri:wght@700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', 'Anek Bangla', sans-serif; background-color: #f8faf9; color: #1f2937; }
+        .font-brand { font-family: 'Cinzel', serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .font-serif-roman { font-family: "Times New Roman", Times, serif; }
+        .arabic-calligraphy { font-family: 'Aref Ruqaa', 'Amiri', 'Traditional Arabic', serif; letter-spacing: 0px; line-height: 1.5; }
+        
+        .bg-hero-gradient {
+            background: linear-gradient(135deg, rgba(2, 44, 34, 0.95) 0%, rgba(6, 78, 59, 0.88) 100%), 
+                        url('https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+        }
+
+        .slide-fade { transition: opacity 0.8s ease-in-out; }
+        .glass-nav { background: rgba(4, 47, 36, 0.96); backdrop-filter: blur(10px); }
+
+        /* CANONICAL A4 MARKSHEET SYSTEM */
+        .a4-print-wrapper {
+            width: 794px;
+            height: 1123px;
+            background-color: #ffffff;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .islamic-a4-sheet {
+            width: 794px;
+            min-height: 1123px;
+            background: transparent;
+            border: 4px solid #d97706;
+            padding: 4px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform-origin: top center;
+        }
+
+        .islamic-inner-border {
+            border: 8px double #064e3b;
+            width: 100%;
+            height: 100%;
+            flex-grow: 1;
+            padding: 24px 28px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .marksheet-large-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 480px;
+            height: 480px;
+            opacity: 0.14; 
+            pointer-events: none;
+            z-index: 1;
+            object-fit: contain;
+        }
+
+        .islamic-inner-border table, 
+        .islamic-inner-border th, 
+        .islamic-inner-border td, 
+        .marksheet-info-card, 
+        .marksheet-summary-box {
+            background-color: transparent !important;
+            background: transparent !important;
+        }
+
+        .islamic-inner-border table { background: rgba(255, 255, 255, 0.85) !important; position: relative; z-index: 10; }
+        .marksheet-info-card { background: rgba(236, 253, 245, 0.9) !important; position: relative; z-index: 10; }
+        .marksheet-summary-box { background: rgba(254, 243, 199, 0.95) !important; position: relative; z-index: 10; }
+
+        .marksheet-student-photo {
+            width: 80px;
+            height: 100px;
+            object-fit: cover;
+            border: 2px solid #064e3b;
+            border-radius: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            background: #ffffff;
+        }
+
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+            body * { visibility: hidden !important; }
+            
+            #printable-area, #printable-area * { visibility: visible !important; }
+            
+            #printable-area { 
+                display: block !important; 
+                position: absolute !important; 
+                left: 0 !important; 
+                top: 0 !important; 
+                width: 100% !important; 
+                padding-top: 5mm;
+            }
+            
+            @page { size: A4 landscape; margin: 0mm; }
+            .no-print { display: none !important; }
+        }
+        
+        /* Modal Overlay */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-amber-500 selection:text-white">
+
+    <!-- Top Contact Bar -->
+    <div class="bg-emerald-950 text-emerald-200 text-xs py-2 border-b border-emerald-800/60 no-print">
+        <div class="container mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-location-dot text-amber-400 mr-1"></i> ১০২, নবাব সিরাজুদ্দৌলা রোড, চন্দনপুরা, চকবাজার, চট্টগ্রাম।</span>
+                <span class="hidden md:inline"><i class="fa-solid fa-clock text-amber-400 mr-1"></i> সকাল ৮:০০ - বিকাল ৫:০০</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="tel:+8801873138457" class="hover:text-amber-300 font-bold"><i class="fa-solid fa-phone text-amber-400 mr-1"></i> +8801873138457</a>
+                <a href="https://wa.me/8801873138457" target="_blank" class="bg-emerald-800 hover:bg-emerald-700 text-white px-2.5 py-0.5 rounded-full font-bold transition flex items-center gap-1"><i class="fa-brands fa-whatsapp text-emerald-400"></i> WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="bg-hero-gradient text-white border-b-4 border-amber-500 shadow-2xl no-print relative py-10 px-4">
+        <div class="container mx-auto text-center space-y-4 max-w-6xl">
+            <h2 class="arabic-calligraphy text-3xl md:text-4xl text-amber-400 w-full text-center drop-shadow-md">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h2>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 pt-2">
+                <img id="madrasha-logo" 
+                     src="https://cdn-icons-png.flaticon.com/512/3000/3000431.png" 
+                     onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/3000/3000431.png';" 
+                     alt="Emblem Logo" 
+                     class="w-16 h-16 md:w-20 md:h-20 object-contain bg-white p-1 rounded-full border-2 border-amber-400 shadow-xl shrink-0">
+                <div class="text-center md:text-left overflow-x-auto max-w-full">
+                    <h1 class="font-brand text-lg sm:text-2xl md:text-3xl lg:text-4xl font-black tracking-wider text-amber-100 drop-shadow-lg whitespace-nowrap">AL MUHAIMIN INSTITUTE</h1>
+                    <p class="text-amber-300 text-xs sm:text-sm md:text-base font-semibold tracking-wide mt-1">আল মুহাইমিন ইনস্টিটিউট — জ্ঞান, আদর্শ ও নৈতিকতার সমন্বয়ে আলোকিত প্রজন্ম গড়ার প্রত্যয়।</p>
+                </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-center text-xs md:text-sm font-semibold gap-3">
+                <span class="bg-emerald-950/80 text-amber-300 px-5 py-1 rounded-full border border-amber-500/40 shadow-md">ESTABLISHED · 01 MARCH 2025</span>
+                <p class="text-emerald-100 text-xs md:text-sm bg-black/30 px-4 py-1 rounded-full border border-white/10 backdrop-blur-sm">
+                    <i class="fa-solid fa-user-tie text-amber-400 mr-1.5"></i> প্রিন্সিপাল / পরিচালক: <span class="text-amber-200 font-bold">মাওলানা জসিম উদ্দীন</span>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav text-white shadow-xl sticky top-0 z-50 no-print border-b border-emerald-800/50">
+        <div class="container mx-auto px-2 flex flex-nowrap overflow-x-auto justify-start md:justify-center items-center py-2 space-x-1 md:space-x-4 text-xs md:text-sm font-semibold">
+            <button onclick="showPage('home')" class="hover:text-amber-300 whitespace-nowrap py-1 px-2.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-house text-amber-400"></i> হোম</button>
+            <button onclick="showPage('about')" class="hover:text-amber-300 whitespace-nowrap py-1 px-2.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-amber-400"></i> পরিচিতি</button>
+            <button onclick="showPage('departments')" class="hover:text-amber-300 whitespace-nowrap py-1 px-2.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-building-columns text-amber-400"></i> কারিকুলাম</button>
+            <button onclick="showPage('admission')" class="hover:text-amber-300 whitespace-nowrap py-1 px-2.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-pen-to-square text-amber-400"></i> ভর্তি আবেদন</button>
+            <button onclick="showPage('notices')" class="hover:text-amber-300 whitespace-nowrap py-1 px-2.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-bullhorn text-amber-400"></i> নোটিশ</button>
+            <button onclick="showPage('gallery')" class="hover:text-amber-300 whitespace-nowrap py-1 px-2.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-images text-amber-400"></i> গ্যালারি</button>
+            <button onclick="showPage('contact')" class="hover:text-amber-300 whitespace-nowrap py-1 px-2.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-address-book text-amber-400"></i> যোগাযোগ</button>
+            <a href="parents.html" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold whitespace-nowrap py-1 px-4 rounded-lg flex items-center gap-1.5 shadow transition ml-2"><i class="fa-solid fa-user-graduate"></i> পোর্টাল লগিন</a>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 py-8 flex-grow max-w-6xl">
+
+        <!-- 1. HOME PAGE -->
+        <div id="page-home" class="space-y-8 no-print">
+            <div class="bg-gradient-to-r from-emerald-900 via-emerald-950 to-emerald-900 border-2 border-amber-400 p-6 md:p-8 rounded-3xl shadow-2xl text-white">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <span class="bg-amber-500 text-emerald-950 font-black text-xs px-3.5 py-1 rounded-full uppercase tracking-wider">Parent & Student Portal</span>
+                    <h2 class="text-2xl md:text-3xl font-bold mt-2 text-amber-100">অভিভাবক ও শিক্ষার্থী অনলাইন সেবা</h2>
+                    <p class="text-xs md:text-sm text-emerald-200 mt-1">পরীক্ষার ফলাফল অনুসন্ধান এবং ভর্তি হওয়া শিক্ষার্থীদের তথ্য তাৎক্ষণিক যাচাই করুন</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto">
+                    <div onclick="showPage('result')" class="cursor-pointer bg-white hover:bg-amber-50 text-emerald-950 p-6 rounded-2xl shadow-lg border-2 border-amber-400 transition transform hover:-translate-y-1 group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-amber-500 text-emerald-950 rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-105 transition shadow-md shrink-0">
+                                <i class="fa-solid fa-square-poll-vertical"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-lg md:text-xl text-emerald-900 flex items-center gap-2">পরীক্ষার ফলাফল <i class="fa-solid fa-arrow-right text-xs text-amber-600"></i></h3>
+                                <p class="text-xs text-gray-600 mt-0.5 font-medium">ব্যক্তিগত অফিসিয়াল মার্কশিট ও ক্লাস রেজাল্ট শিট ডাউনলোড করুন</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="showPage('public-student-search')" class="cursor-pointer bg-white hover:bg-emerald-50 text-emerald-950 p-6 rounded-2xl shadow-lg border-2 border-emerald-400 transition transform hover:-translate-y-1 group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-emerald-700 text-white rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-105 transition shadow-md shrink-0">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-lg md:text-xl text-emerald-900 flex items-center gap-2">শিক্ষার্থী যাচাই <i class="fa-solid fa-arrow-right text-xs text-emerald-600"></i></h3>
+                                <p class="text-xs text-gray-600 mt-0.5 font-medium">শিক্ষার্থী আইডি বা নাম দিয়ে সরাসরি ভর্তি স্ট্যাটাস চেক করুন</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-xl shadow-sm flex items-center text-sm md:text-base">
+                <span class="bg-amber-600 text-white px-3 py-1 text-xs font-bold rounded-lg mr-3 whitespace-nowrap shadow"><i class="fa-solid fa-bell mr-1"></i> Notice</span>
+                <marquee id="marquee-notice" class="text-amber-950 font-semibold cursor-pointer" onclick="showPage('notices')">নতুন শিক্ষাবর্ষে ভর্তি চলছে...</marquee>
+            </div>
+
+            <div class="relative w-full h-56 md:h-80 rounded-2xl overflow-hidden shadow-2xl border-2 border-emerald-800 bg-gray-900">
+                <div id="slider-wrapper" class="w-full h-full relative"></div>
+                <button onclick="prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 text-white p-3 rounded-full hover:bg-black/80 transition text-sm z-20"><i class="fa-solid fa-chevron-left"></i></button>
+                <button onclick="nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 text-white p-3 rounded-full hover:bg-black/80 transition text-sm z-20"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+
+            <section class="pt-4">
+                <h3 class="text-xl md:text-2xl font-bold text-center text-emerald-950 mb-6 border-b-2 border-amber-500 w-max mx-auto pb-1">আমাদের বিশেষত্বসমূহ</h3>
+                <div id="dynamic-features-container" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+            </section>
+        </div>
+
+        <!-- 2. ABOUT US PAGE -->
+        <div id="page-about" class="hidden space-y-8 no-print max-w-4xl mx-auto">
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl border space-y-6">
+                <h2 class="text-2xl font-bold text-emerald-950 border-b pb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-amber-500"></i> Institute Overview
+                </h2>
+                <div class="space-y-4 text-sm md:text-base text-gray-700 leading-relaxed">
+                    <p><b>AL MUHAIMIN INSTITUTE (আল মুহাইমিন ইনস্টিটিউট)</b> was established on 01 March 2025 at 102, Nawab Siraj-Ud-Daula Road, Chandanpura, Chawkbazar, Chattogram, Bangladesh. It is dedicated to building an enlightened generation through the harmony of knowledge, ideals, and morality.</p>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-800 p-6 rounded-2xl flex flex-col md:flex-row items-center gap-6">
+                    <div class="w-28 h-28 bg-emerald-900 text-amber-300 rounded-full flex items-center justify-center text-4xl font-bold shadow-lg border-2 border-amber-400 shrink-0">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="space-y-2 text-center md:text-left">
+                        <span class="bg-amber-500 text-emerald-950 text-xs px-3 py-0.5 rounded-full font-bold">Principal / Director</span>
+                        <h3 class="text-xl font-bold text-emerald-950">Maulana Jasim Uddin (মাওলানা জসিম উদ্দীন)</h3>
+                        <p class="text-xs md:text-sm text-gray-600 leading-relaxed">"জ্ঞান, আদর্শ ও নৈতিকতার সমন্বয়ে আলোকিত প্রজন্ম গড়ার প্রত্যয় নিয়ে আমরা প্রতিটি শিক্ষার্থীকে দ্বীনি ও আধুনিক শিক্ষায় যোগ্য করে গড়ে তুলতে প্রতিশ্রুতিবদ্ধ।"</p>
+                        <p class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-phone text-amber-600 mr-1"></i> Contact: +8801873138457</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. DEPARTMENTS PAGE -->
+        <div id="page-departments" class="hidden space-y-6 no-print max-w-4xl mx-auto">
+            <h2 class="text-2xl font-bold text-emerald-950 border-b pb-3"><i class="fa-solid fa-building-columns text-amber-500 mr-2"></i>Academic Wings</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-emerald-700 hover:shadow-lg transition space-y-2">
+                    <h3 class="font-bold text-lg text-emerald-900"><i class="fa-solid fa-book-quran text-amber-500 mr-2"></i>1. Noorani & Pre-Cadet Wing</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Accurate Quranic phonetics (Makhraj) integrated with foundational English, Math, and Bangla literacy.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-emerald-700 hover:shadow-lg transition space-y-2">
+                    <h3 class="font-bold text-lg text-emerald-900"><i class="fa-solid fa-kaaba text-amber-500 mr-2"></i>2. International Hifzul Quran Wing</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Comprehensive Quran memorization guided by certified Huffaz with international Tajweed proficiency.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-emerald-700 hover:shadow-lg transition space-y-2">
+                    <h3 class="font-bold text-lg text-emerald-900"><i class="fa-solid fa-graduation-cap text-amber-500 mr-2"></i>3. Cadet & General English Wing</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Complete curriculum offering English Medium academic subjects, ICT, and moral discipline.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. ADMISSION & FEES PAGE -->
+        <div id="page-admission" class="hidden max-w-4xl mx-auto space-y-8 no-print">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-xl border space-y-4">
+                    <h3 class="text-xl font-bold text-emerald-950 border-b pb-2"><i class="fa-solid fa-file-invoice text-amber-500 mr-2"></i>Admission Guidelines</h3>
+                    <div class="space-y-3 text-xs md:text-sm">
+                        <ul class="list-disc list-inside space-y-1 text-gray-600">
+                            <li>Digital Birth Registration Certificate (Copy).</li>
+                            <li>Guardian National ID Card (NID Copy).</li>
+                            <li>3 Copies of Passport-sized Student Photographs.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-xl border">
+                    <h3 class="text-xl font-bold text-emerald-950 mb-4 border-b pb-2"><i class="fa-solid fa-pen-to-square text-amber-500 mr-2"></i>Student Admission Form</h3>
+                    <form onsubmit="handleOnlineAdmission(event)" class="space-y-3 text-xs md:text-sm">
+                        <input type="text" required placeholder="Applicant Name" class="w-full p-2.5 border rounded-xl">
+                        <input type="tel" required placeholder="Guardian Contact Number" class="w-full p-2.5 border rounded-xl">
+                        <select required class="w-full p-2.5 border rounded-xl bg-emerald-50 font-bold">
+                            <option value="Play">Play</option><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option><option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option><option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                        </select>
+                        <button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-lg">Submit Application</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. RESULT SEARCH PAGE -->
+        <div id="page-result" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="flex justify-center space-x-3 border-b pb-4 no-print">
+                <button onclick="toggleResultTab('personal')" id="tab-btn-personal" class="bg-emerald-900 text-amber-300 px-6 py-2 rounded-xl text-sm font-bold shadow">Individual Transcript</button>
+                <button onclick="toggleResultTab('class')" id="tab-btn-class" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-xl text-sm font-bold hover:bg-gray-300">Class Tabulation Sheet</button>
+            </div>
+
+            <!-- Personal Search -->
+            <div id="result-view-personal" class="max-w-xl mx-auto no-print">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100">
+                    <h2 class="text-xl font-bold text-center text-emerald-950 mb-6 border-b pb-3"><i class="fa-solid fa-magnifying-glass text-amber-500 mr-2"></i>Search Academic Transcript</h2>
+                    <div class="space-y-4 text-xs md:text-sm">
+                        <div>
+                            <label class="block font-bold mb-1.5 text-gray-700">Student ID (e.g. M25001) *</label>
+                            <input type="text" id="search-student-id" placeholder="Enter Student ID" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none font-semibold uppercase">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1 text-gray-700">Class *</label>
+                                <select id="search-student-class" class="w-full p-2.5 border rounded-xl bg-emerald-50 font-semibold cursor-pointer">
+                                    <option value="Play">Play</option><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option><option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option><option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1 text-gray-700">Academic Session *</label>
+                                <select id="search-student-session" class="w-full p-2.5 border rounded-xl bg-emerald-50 font-semibold cursor-pointer">
+                                    <option value="2025">2025</option>
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1 text-gray-700">Examination Term *</label>
+                            <select id="search-student-exam" class="w-full p-2.5 border rounded-xl bg-emerald-50 font-semibold cursor-pointer">
+                                <option value="Monthly Examination">Monthly Examination</option>
+                                <option value="1st Term Examination">1st Term Examination</option>
+                                <option value="Half Yearly Examination">Half Yearly Examination</option>
+                                <option value="2nd Term Examination">2nd Term Examination</option>
+                                <option value="Annual Examination" selected>Annual Examination</option>
+                            </select>
+                        </div>
+                        <button onclick="searchResult()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3 rounded-xl shadow-lg transition">View Official Marksheet</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Class Result Sheet View -->
+            <div id="result-view-class" class="hidden bg-white p-6 rounded-2xl shadow-xl border no-print">
+                <h2 class="text-xl font-bold text-center text-emerald-950 mb-4"><i class="fa-solid fa-table-list text-amber-500 mr-2"></i>Class Tabulation Sheet</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 max-w-xl mx-auto text-xs md:text-sm">
+                    <div>
+                        <label class="block font-bold text-gray-600 mb-1">Class *</label>
+                        <select id="class-result-dropdown" class="p-2.5 border rounded-xl w-full bg-emerald-50 font-bold text-emerald-950 cursor-pointer">
+                            <option value="">-- Select Class --</option>
+                            <option value="Play">Play</option><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option><option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option><option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-600 mb-1">Academic Session *</label>
+                        <select id="class-session-dropdown" class="p-2.5 border rounded-xl w-full bg-emerald-50 font-bold text-emerald-950 cursor-pointer">
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-600 mb-1">Examination Term *</label>
+                        <select id="class-exam-dropdown" class="p-2.5 border rounded-xl w-full bg-emerald-50 font-bold text-emerald-950 cursor-pointer">
+                            <option value="Monthly Examination">Monthly Examination</option>
+                            <option value="1st Term Examination">1st Term Examination</option>
+                            <option value="Half Yearly Examination">Half Yearly Examination</option>
+                            <option value="2nd Term Examination">2nd Term Examination</option>
+                            <option value="Annual Examination" selected>Annual Examination</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="showClassResultSheet()" class="w-full max-w-md mx-auto block bg-emerald-900 text-amber-300 py-2.5 rounded-xl text-xs md:text-sm font-bold shadow-lg hover:bg-emerald-950 transition">Generate Tabulation Sheet</button>
+                
+                <div id="class-sheet-output" class="overflow-x-auto mt-6"></div>
+            </div>
+
+            <div id="printable-area" class="mt-4 hidden no-print"></div>
+        </div>
+
+        <!-- 6. PUBLIC STUDENT VERIFICATION -->
+        <div id="page-public-student-search" class="hidden max-w-4xl mx-auto space-y-6 no-print">
+            <div class="bg-white p-6 rounded-2xl shadow-xl border">
+                <h2 class="text-xl font-bold text-center text-emerald-950 mb-4"><i class="fa-solid fa-users text-amber-500 mr-2"></i>Student Enrollment Verification</h2>
+                <div class="max-w-md mx-auto mb-6">
+                    <input type="text" id="public-search-input" onkeyup="renderPublicStudentSearch()" placeholder="Search by Student Name or ID..." class="w-full p-3 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600 font-semibold text-xs md:text-sm">
+                </div>
+                <div id="public-student-results" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- 7. NOTICES PAGE -->
+        <div id="page-notices" class="hidden max-w-3xl mx-auto no-print">
+            <h2 class="text-2xl font-bold text-emerald-950 mb-6 border-b pb-2 flex items-center justify-between">
+                <span><i class="fa-solid fa-bullhorn text-amber-500 mr-2"></i>Notice Board</span>
+            </h2>
+            <div id="notice-list-container" class="grid grid-cols-1 gap-4"></div>
+        </div>
+
+        <!-- 8. GALLERY PAGE -->
+        <div id="page-gallery" class="hidden max-w-5xl mx-auto no-print">
+            <h2 class="text-2xl font-bold text-emerald-950 mb-6 border-b pb-2">Photo Gallery</h2>
+            <div id="gallery-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- 9. CONTACT PAGE -->
+        <div id="page-contact" class="hidden max-w-4xl mx-auto space-y-6 no-print">
+            <h2 class="text-2xl md:text-3xl font-bold text-emerald-950 border-b pb-3"><i class="fa-solid fa-address-book text-amber-500 mr-2"></i>Get in Touch</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-xl border space-y-4 text-xs md:text-sm">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-900 rounded-xl flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <h4 class="font-bold text-emerald-950">Campus Address:</h4>
+                            <p class="text-gray-600 mt-0.5">102, Nawab Siraj-Ud-Daula Road, Chandanpura, Chawkbazar, Chattogram, Bangladesh.</p>
+                            <p class="text-gray-600 mt-0.5">১০২, নবাব সিরাজুদ্দৌলা রোড, চন্দনপুরা, চকবাজার, চট্টগ্রাম।</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-900 rounded-xl flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <h4 class="font-bold text-emerald-950">Phone Number:</h4>
+                            <p class="text-gray-600 mt-0.5">+8801873138457</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTICE DETAILS POP-UP MODAL -->
+        <div id="notice-details-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden no-print backdrop-blur-sm">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 border-2 border-emerald-800">
+                <div class="flex justify-between items-center border-b pb-3">
+                    <div class="flex items-center gap-2">
+                        <img src="" class="universal-logo-target w-7 h-7 object-contain bg-white p-0.5 rounded-full border border-amber-400">
+                        <h3 id="modal-notice-title" class="font-bold text-emerald-950 text-base"></h3>
+                    </div>
+                    <button onclick="closeNoticeDetailsModal()" class="text-red-600 font-bold text-xl hover:text-red-800">&times;</button>
+                </div>
+                <div class="space-y-2 text-xs md:text-sm text-gray-700">
+                    <span id="modal-notice-date" class="bg-amber-100 text-amber-900 px-3 py-0.5 rounded-full font-bold text-[11px]"></span>
+                    <p id="modal-notice-body" class="whitespace-pre-line leading-relaxed text-gray-800 pt-2"></p>
+                </div>
+                <div class="pt-3 border-t">
+                    <button onclick="closeNoticeDetailsModal()" class="bg-emerald-800 text-white font-bold py-2 px-5 rounded-xl shadow w-full">Close</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-950 text-emerald-200 mt-16 border-t-4 border-amber-500 no-print">
+        <div class="container mx-auto px-6 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-emerald-800/80 pb-8">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <img src="" alt="Logo" class="universal-logo-target w-10 h-10 object-contain bg-white p-1 rounded-full border border-amber-400">
+                        <h4 class="font-brand text-base font-bold text-amber-400">AL MUHAIMIN INSTITUTE</h4>
+                    </div>
+                    <p class="text-xs text-gray-300 leading-relaxed">জ্ঞান, আদর্শ ও নৈতিকতার সমন্বয়ে আলোকিত প্রজন্ম গড়ার প্রত্যয়।</p>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <h5 class="text-sm font-bold text-amber-300 mb-2">Campus Information</h5>
+                    <p class="text-gray-300 leading-relaxed"><i class="fa-solid fa-location-dot text-amber-400 mr-1"></i> 102, Nawab Siraj-Ud-Daula Road, Chandanpura, Chawkbazar, Chattogram, Bangladesh.</p>
+                    <p class="text-gray-300"><i class="fa-solid fa-phone text-amber-400 mr-1"></i> +8801873138457</p>
+                    <a href="admin.html" class="inline-block mt-3 text-emerald-950 bg-amber-400 hover:bg-amber-300 px-3 py-1 rounded font-bold transition"><i class="fa-solid fa-user-shield"></i> Admin Panel Login</a>
+                </div>
+            </div>
+            <div class="pt-6 text-center text-xs text-gray-400">
+                <p>© 2025 - 2026 AL MUHAIMIN INSTITUTE. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Hidden iframe for Print Isolation -->
+    <iframe id="isolated-print-frame" style="display:none; position:fixed; left:-9999px;"></iframe>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQ_w0pEK81w5aFnNZnMXpjA30blQwgS1Y",
+            authDomain: "al-muhaimin-institude.firebaseapp.com",
+            databaseURL: "https://al-muhaimin-institude-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "al-muhaimin-institude",
+            storageBucket: "al-muhaimin-institude.firebasestorage.app",
+            messagingSenderId: "128413677379",
+            appId: "1:128413677379:web:40215c59666f925d28e1f6",
+            measurementId: "G-MHQKW0HM9M"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let universalLogo = localStorage.getItem('ami_universal_logo') || 'https://cdn-icons-png.flaticon.com/512/3000/3000431.png';
+        let resultPublishStatus = 'PUBLISHED';
+        let resultPublishDatetime = '';
+
+        let subjectConfig = [
+            { name: 'Holy Quran & Tajweed', full: 100, type: 'Main' },
+            { name: 'English Language', full: 100, type: 'Main' },
+            { name: 'Mathematics', full: 100, type: 'Main' },
+            { name: 'Bangla Literature', full: 100, type: 'Main' },
+            { name: 'General Science & ICT', full: 50, type: 'Optional' }
+        ];
+
+        let classSubjectConfig = {};
+        let registeredStudents = JSON.parse(localStorage.getItem('ami_final_db_2026')) || [];
+        let legacyResults = [];
+        let v2Results = [];
+        let excelStudents = JSON.parse(localStorage.getItem('ami_final_results_2026')) || [];
+        let notices = [];
+
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function getBDDateStr(dateObj = new Date()) {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Dhaka',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(dateObj);
+        }
+        function getBDTimeStr(dateObj = new Date()) {
+            return new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Dhaka',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            }).format(dateObj);
+        }
+        function getLastBDDateList(days = 14) {
+            const dates = [];
+            const now = Date.now();
+            for (let i = 0; i < days; i++) {
+                dates.push(getBDDateStr(new Date(now - i * 86400000)));
+            }
+            return dates;
+        }
+        function formatDisplayDate(yyyyMmDd) {
+            const parts = String(yyyyMmDd || '').split('-');
+            if (parts.length !== 3) return yyyyMmDd || '';
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        function sanitizeFirebaseKey(val) {
+            return String(val || '').trim().replace(/[.#$\[\]\/\s]/g, '_');
+        }
+        function normalizeBDPhone(phone) {
+            const digits = String(phone || '').replace(/\D/g, '');
+            if (digits.length < 10) return '';
+            return digits.slice(-10);
+        }
+        function hasValidMarks(record) {
+            return record && Array.isArray(record.marks) && record.marks.some(m => String(m).trim() !== '' && String(m).trim() !== '-');
+        }
+        function evaluateEntryStatus(inTimeStr, limitHHMM) {
+            if (!inTimeStr || inTimeStr === '-' || inTimeStr === 'N/A') return 'Absent';
+            if (!limitHHMM) return 'Present';
+            const s = String(inTimeStr).trim().toUpperCase();
+            const m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/);
+            if (!m) return 'Present';
+            let h = parseInt(m[1], 10);
+            const min = parseInt(m[2], 10);
+            const ap = m[3];
+            if (ap === 'PM' && h < 12) h += 12;
+            if (ap === 'AM' && h === 12) h = 0;
+            const inMins = h * 60 + min;
+            const parts = String(limitHHMM).split(':');
+            const lh = parseInt(parts[0], 10);
+            const lm = parseInt(parts[1], 10);
+            if (isNaN(lh) || isNaN(lm)) return 'Present';
+            return inMins > (lh * 60 + lm) ? 'Late' : 'On Time';
+        }
+        function formatTime24To12(hhmm) {
+            if (!hhmm || !String(hhmm).includes(':')) return hhmm || '-';
+            const parts = String(hhmm).split(':');
+            let h = parseInt(parts[0], 10);
+            const m = parts[1];
+            if (isNaN(h)) return hhmm;
+            const ap = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${String(h).padStart(2, '0')}:${m} ${ap}`;
+        }
+
+        function mergeAllResults() {
+            const merged = new Map();
+            legacyResults.forEach(item => {
+                if (item && item.id && hasValidMarks(item)) merged.set(`${item.id}_${item.class}_${item.session || '2026'}_${item.exam || ''}`, item);
+            });
+            v2Results.forEach(item => {
+                if (item && item.id && hasValidMarks(item)) merged.set(`${item.id}_${item.class}_${item.session || '2026'}_${item.exam || ''}`, item);
+            });
+            excelStudents = Array.from(merged.values());
+            try { localStorage.setItem('ami_final_results_2026', JSON.stringify(excelStudents)); } catch(e) {}
+        }
+
+        // REAL-TIME CLOUD LISTENERS
+        function initFirebaseSync() {
+            db.ref('settings/universalLogo').on('value', snap => {
+                if (snap.exists()) {
+                    universalLogo = snap.val();
+                    applyUniversalLogo();
+                }
+            });
+
+            db.ref('settings/publishStatus').on('value', snap => {
+                if (snap.exists()) resultPublishStatus = snap.val();
+            });
+
+            db.ref('settings/publishDatetime').on('value', snap => {
+                if (snap.exists()) resultPublishDatetime = snap.val();
+            });
+
+            db.ref('settings/classSubjects').on('value', snap => {
+                if (snap.exists()) classSubjectConfig = snap.val();
+            });
+
+            db.ref('students').on('value', snap => {
+                if (snap.exists()) {
+                    registeredStudents = Object.values(snap.val());
+                    try { localStorage.setItem('ami_final_db_2026', JSON.stringify(registeredStudents)); } catch(e) {}
+                }
+                renderPublicStudentSearch();
+            });
+
+            // Legacy results listener
+            db.ref('results').on('value', snap => {
+                legacyResults = [];
+                if (snap.exists()) {
+                    const rawData = snap.val();
+                    const list = Array.isArray(rawData) ? rawData : Object.values(rawData);
+                    legacyResults = list.filter(item => item && item.id);
+                }
+                mergeAllResults();
+            });
+
+            // Partitioned results_v2 listener (priority over legacy)
+            db.ref('results_v2').on('value', snap => {
+                v2Results = [];
+                if (snap.exists()) {
+                    Object.values(snap.val()).forEach(examGroup => {
+                        if (examGroup && typeof examGroup === 'object') {
+                            Object.values(examGroup).forEach(item => {
+                                if (item && item.id) v2Results.push(item);
+                            });
+                        }
+                    });
+                }
+                mergeAllResults();
+            });
+
+            db.ref('notices').on('value', snap => {
+                notices = snap.exists() ? Object.values(snap.val()).reverse() : [];
+                renderNotices();
+            });
+        }
+
+        function showPage(pageId) {
+            ['home','about','departments','admission','result','public-student-search','notices','gallery','contact'].forEach(p => {
+                const el = document.getElementById(`page-${p}`);
+                if(el) el.classList.add('hidden');
+            });
+            const activePage = document.getElementById(`page-${pageId}`);
+            if(activePage) activePage.classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function applyUniversalLogo() {
+            document.querySelectorAll('.universal-logo-target').forEach(img => img.src = universalLogo);
+            const mainLogo = document.getElementById('madrasha-logo');
+            if (mainLogo) mainLogo.src = universalLogo;
+            const favicon = document.getElementById('dynamic-favicon');
+            if (favicon) favicon.href = universalLogo;
+        }
+
+        function renderNotices() {
+            const marquee = document.getElementById('marquee-notice');
+            const container = document.getElementById('notice-list-container');
+            if (marquee && notices.length > 0) {
+                marquee.innerText = notices.map(n => `★ ${n.title} (${n.date})`).join('   |   ');
+            }
+            if (!container) return;
+            if (notices.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500 text-sm py-6">কোনো নোটিশ পাওয়া যায়নি।</p>`;
+                return;
+            }
+            container.innerHTML = notices.map((n, idx) => `
+                <div onclick="openNoticeDetailsModal(${idx})" class="cursor-pointer bg-white p-5 rounded-2xl shadow-sm border border-emerald-100 hover:border-amber-400 transition">
+                    <span class="bg-amber-100 text-amber-900 px-3 py-0.5 rounded-full font-bold text-[10px]">${n.date || ''}</span>
+                    <h3 class="font-bold text-emerald-950 text-base mt-2">${escapeHtml(n.title)}</h3>
+                    <p class="text-xs text-gray-600 mt-1 line-clamp-2">${escapeHtml(n.details || '')}</p>
+                </div>
+            `).join('');
+        }
+
+        function openNoticeDetailsModal(idx) {
+            const n = notices[idx];
+            if (!n) return;
+            document.getElementById('modal-notice-title').innerText = n.title;
+            document.getElementById('modal-notice-date').innerText = n.date || '';
+            document.getElementById('modal-notice-body').innerText = n.details || n.title;
+            document.getElementById('notice-details-modal').classList.remove('hidden');
+        }
+        function closeNoticeDetailsModal() {
+            document.getElementById('notice-details-modal').classList.add('hidden');
+        }
+
+        function handleOnlineAdmission(e) {
+            e.preventDefault();
+            alert('আপনার ভর্তি আবেদন গ্রহণ করা হয়েছে। অফিস থেকে শীঘ্রই যোগাযোগ করা হবে।');
+            e.target.reset();
+        }
+
+        function prevSlide() {}
+        function nextSlide() {}
+
+        function isResultAccessible() {
+            if (resultPublishStatus === 'UNPUBLISHED') return false;
+            if (resultPublishDatetime) {
+                const scheduledTime = new Date(resultPublishDatetime).getTime();
+                const currentTime = new Date().getTime();
+                if (currentTime < scheduledTime) return false;
+            }
+            return true;
+        }
+
+        function calculateStudentResultStats(marksArray, configArray) {
+            let total = 0; let validCount = 0; let hasFail = false;
+            let mainPointsSum = 0; let mainSubjectCount = 0; let optionalBonusPoint = 0;
+
+            const activeConfig = configArray || subjectConfig;
+
+            if (!marksArray || !Array.isArray(marksArray)) return { total: 0, grade: '-', gpa: '0.00', remarks: 'N/A' };
+
+            marksArray.forEach((m, idx) => {
+                if (m !== undefined && m !== null && String(m).trim() !== '' && String(m).trim() !== '-') {
+                    const num = parseFloat(m);
+                    if (!isNaN(num)) {
+                        total += num; validCount++;
+                        const fullMark = (activeConfig[idx] && activeConfig[idx].full) ? parseInt(activeConfig[idx].full) : 100;
+                        const percentage = fullMark === 50 ? (num * 2) : num;
+                        
+                        let gp = 0;
+                        if (percentage < 33) { hasFail = true; gp = 0; }
+                        else if (percentage >= 80) gp = 5.0;
+                        else if (percentage >= 70) gp = 4.0;
+                        else if (percentage >= 60) gp = 3.5;
+                        else if (percentage >= 50) gp = 3.0;
+                        else if (percentage >= 40) gp = 2.0;
+                        else if (percentage >= 33) gp = 1.0;
+
+                        if (activeConfig[idx] && activeConfig[idx].type === 'Optional') {
+                            if (gp > 2.0) optionalBonusPoint += (gp - 2.0);
+                        } else { mainPointsSum += gp; mainSubjectCount++; }
+                    }
+                }
+            });
+
+            if (validCount === 0) return { total: 0, grade: '-', gpa: '0.00', remarks: 'Pending' };
+            if (hasFail || mainSubjectCount === 0) return { total: total, grade: 'F', gpa: '0.00', remarks: 'Failed' };
+
+            let baseGpa = mainPointsSum / mainSubjectCount;
+            let finalGpaNum = baseGpa + (optionalBonusPoint / mainSubjectCount);
+            if (finalGpaNum > 5.0) finalGpaNum = 5.0;
+
+            let grade = 'A+'; let remarks = 'Outstanding';
+            if (finalGpaNum >= 5.0) { grade = 'A+'; remarks = 'Outstanding'; }
+            else if (finalGpaNum >= 4.0) { grade = 'A'; remarks = 'Excellent'; }
+            else if (finalGpaNum >= 3.5) { grade = 'A-'; remarks = 'Very Good'; }
+            else if (finalGpaNum >= 3.0) { grade = 'B'; remarks = 'Good'; }
+            else if (finalGpaNum >= 2.0) { grade = 'C'; remarks = 'Satisfactory'; }
+            else if (finalGpaNum >= 1.0) { grade = 'D'; remarks = 'Needs Improvement'; }
+            else { grade = 'F'; remarks = 'Failed'; }
+
+            return { total: total, grade: grade, gpa: finalGpaNum.toFixed(2), remarks: remarks };
+        }
+
+        function getSubjectGradeInfo(markVal, fullMark) {
+            if (markVal === undefined || markVal === null || String(markVal).trim() === '' || String(markVal).trim() === '-') return { lg: '-', gp: '-' };
+            const num = parseFloat(markVal);
+            if (isNaN(num)) return { lg: '-', gp: '-' };
+            const percentage = parseInt(fullMark) === 50 ? (num * 2) : num;
+            if (percentage < 33) return { lg: 'F', gp: '0.0' };
+            if (percentage >= 80) return { lg: 'A+', gp: '5.0' };
+            if (percentage >= 70) return { lg: 'A', gp: '4.0' };
+            if (percentage >= 60) return { lg: 'A-', gp: '3.5' };
+            if (percentage >= 50) return { lg: 'B', gp: '3.0' };
+            if (percentage >= 40) return { lg: 'C', gp: '2.0' };
+            return { lg: 'D', gp: '1.0' };
+        }
+
+        function renderPublicStudentSearch() {
+            const q = document.getElementById('public-search-input') ? document.getElementById('public-search-input').value.toUpperCase().trim() : '';
+            const container = document.getElementById('public-student-results');
+            if(!container) return;
+            container.innerHTML = '';
+            if(!q) return;
+
+            const matches = registeredStudents.filter(s => s.id.includes(q) || s.name.includes(q));
+            if(matches.length === 0) {
+                container.innerHTML = `<p class="col-span-2 text-center text-gray-500 font-bold text-xs py-4">কোনো শিক্ষার্থী ডাটা পাওয়া যায়নি।</p>`;
+                return;
+            }
+
+            matches.forEach(s => {
+                const statusBadge = s.status === 'Deactivated' ? 
+                    '<span class="bg-red-100 text-red-700 px-3 py-1 rounded-full font-bold text-xs"><i class="fa-solid fa-circle-xmark mr-1"></i>Deactivated</span>' : 
+                    '<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full font-bold text-xs"><i class="fa-solid fa-circle-check mr-1"></i>Active</span>';
+
+                container.innerHTML += `
+                    <div class="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 flex items-center gap-4 shadow-sm">
+                        <img src="${s.photo || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-700">
+                        <div class="space-y-1 text-xs">
+                            <h4 class="font-bold text-sm text-emerald-950">${escapeHtml(s.name)}</h4>
+                            <p class="text-gray-600"><b>Student ID:</b> ${escapeHtml(s.id)}</p>
+                            <p class="text-gray-600"><b>ক্লাস:</b> ${escapeHtml(s.class)}</p>
+                            <p class="text-gray-600"><b>পিতার নাম:</b> ${escapeHtml(s.father || '-')}</p>
+                            <div class="pt-1">${statusBadge}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function toggleResultTab(tab) {
+            if(tab === 'personal') {
+                document.getElementById('result-view-personal').classList.remove('hidden');
+                document.getElementById('result-view-class').classList.add('hidden');
+                document.getElementById('tab-btn-personal').className = "bg-emerald-900 text-amber-300 px-6 py-2 rounded-xl text-sm font-bold shadow";
+                document.getElementById('tab-btn-class').className = "bg-gray-200 text-gray-700 px-6 py-2 rounded-xl text-sm font-bold hover:bg-gray-300";
+            } else {
+                document.getElementById('result-view-personal').classList.add('hidden');
+                document.getElementById('result-view-class').classList.remove('hidden');
+                document.getElementById('tab-btn-class').className = "bg-emerald-900 text-amber-300 px-6 py-2 rounded-xl text-sm font-bold shadow";
+                document.getElementById('tab-btn-personal').className = "bg-gray-200 text-gray-700 px-6 py-2 rounded-xl text-sm font-bold hover:bg-gray-300";
+            }
+        }
+
+        // TABULATION SHEET
+        function showClassResultSheet() {
+            const selectedClass = document.getElementById('class-result-dropdown').value;
+            const selectedSession = document.getElementById('class-session-dropdown').value;
+            const selectedExam = document.getElementById('class-exam-dropdown').value;
+            const output = document.getElementById('class-sheet-output');
+            const printArea = document.getElementById('printable-area');
+
+            if(!selectedClass) { alert('Please select a class!'); return; }
+            if(!isResultAccessible()) {
+                const timeText = resultPublishDatetime ? `<br><span class="text-xs font-normal">Official Release Schedule: ${new Date(resultPublishDatetime).toLocaleString('en-US')}</span>` : '';
+                output.innerHTML = `<div class="bg-amber-100 p-5 rounded-2xl border-2 border-amber-300 text-amber-950 text-center font-bold text-xs shadow-md"><i class="fa-solid fa-lock text-amber-600 text-2xl mb-1 block"></i>Official Results for this examination have not been published yet.${timeText}</div>`;
+                return;
+            }
+
+            const filtered = excelStudents.filter(s =>
+                s.class === selectedClass &&
+                (s.session || '2026') === selectedSession &&
+                s.exam === selectedExam &&
+                hasValidMarks(s)
+            );
+
+            if(filtered.length === 0) {
+                output.innerHTML = `<p class="text-red-600 text-center font-bold text-xs py-4 bg-red-50 rounded-xl border border-red-200">No results recorded for ${selectedClass} - ${selectedExam} (${selectedSession}).</p>`;
+                printArea.classList.add('hidden');
+                return;
+            }
+
+            let currentSubjectConfig = classSubjectConfig[selectedClass] ? [...classSubjectConfig[selectedClass]] : [...subjectConfig];
+
+            let maxMarks = currentSubjectConfig.length;
+            filtered.forEach(s => { if(s.marks && s.marks.length > maxMarks) maxMarks = s.marks.length; });
+            while(currentSubjectConfig.length < maxMarks) {
+                currentSubjectConfig.push({ name: `Subject ${currentSubjectConfig.length + 1}`, full: 100, type: 'Main' });
+            }
+
+            let tableHeaderHTML = `
+                <tr class="bg-emerald-900 text-white uppercase text-[9px] md:text-[10px]">
+                    <th class="p-1 border border-emerald-700 text-center w-8">SL</th>
+                    <th class="p-1 border border-emerald-700 text-center w-16">ID</th>
+                    <th class="p-1 border border-emerald-700 text-left min-w-[80px]">Student Name</th>
+            `;
+            currentSubjectConfig.forEach(subObj => { 
+                tableHeaderHTML += `<th class="p-1 border border-emerald-700 text-center align-middle leading-tight break-words max-w-[70px]">${subObj.name}<br><span class="font-normal normal-case text-[8px] text-amber-300">(${subObj.full})</span></th>`; 
+            });
+            tableHeaderHTML += `<th class="p-1 border border-emerald-700 bg-amber-600 text-emerald-950 font-black text-center">Total</th><th class="p-1 border border-emerald-700 bg-amber-600 text-emerald-950 font-black text-center">GPA</th><th class="p-1 border border-emerald-700 bg-amber-600 text-emerald-950 font-black text-center">Grade</th></tr>`;
+
+            let rowsHTML = '';
+            filtered.forEach((s, idx) => {
+                const stats = calculateStudentResultStats(s.marks || [], currentSubjectConfig);
+                rowsHTML += `<tr class="text-center border-b border-emerald-200 even:bg-emerald-50/40 text-[9px] md:text-[10px]"><td class="p-1 border font-bold">${idx + 1}</td><td class="p-1 border font-bold text-emerald-950">${s.id}</td><td class="p-1 border text-left font-bold uppercase">${s.name}</td>`;
+                currentSubjectConfig.forEach((_, sIdx) => { const mVal = (s.marks && s.marks[sIdx] && String(s.marks[sIdx]).trim() !== '') ? s.marks[sIdx] : '-'; rowsHTML += `<td class="p-1 border font-medium text-emerald-900">${mVal}</td>`; });
+                rowsHTML += `<td class="p-1 border font-extrabold text-amber-700 bg-amber-50">${stats.total}</td><td class="p-1 border font-extrabold text-emerald-900 bg-emerald-50">${stats.gpa}</td><td class="p-1 border font-extrabold text-emerald-900 bg-emerald-50">${stats.grade}</td></tr>`;
+            });
+
+            const sheetHTML = `
+                <div class="bg-white rounded-2xl border-[3px] border-emerald-800 shadow-lg overflow-hidden font-serif-roman">
+                    <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 text-white px-6 py-4 flex items-center justify-between gap-4 border-b-4 border-amber-500">
+                        <img src="${universalLogo}" class="w-16 h-16 object-contain bg-white p-1 rounded-full border-2 border-amber-400 shadow-md shrink-0">
+                        <div class="text-center flex-grow">
+                            <h2 class="font-brand text-xl md:text-2xl font-black tracking-wide">AL MUHAIMIN INSTITUTE</h2>
+                            <p class="text-[11px] text-emerald-200 font-semibold">102, Nawab Siraj-Ud-Daula Road, Chandanpura, Chawkbazar, Chattogram, Bangladesh.</p>
+                        </div>
+                        <span class="inline-block bg-amber-500 text-emerald-950 px-3 py-1 rounded-full font-black text-[11px] uppercase tracking-wide shrink-0 whitespace-nowrap">Tabulation Sheet</span>
+                    </div>
+                    <div class="flex flex-wrap justify-between items-center gap-2 px-6 py-2.5 bg-amber-50 border-b-2 border-amber-200 text-xs md:text-sm font-bold text-emerald-950">
+                        <span>${selectedExam}</span>
+                        <span>Class: <span class="text-amber-800">${selectedClass}</span></span>
+                        <span>Academic Session: <span class="text-amber-800">${selectedSession}</span></span>
+                        <span>Total Students: <span class="text-amber-800">${filtered.length}</span></span>
+                    </div>
+                    <div class="p-2">
+                        <table class="w-full table-auto border-collapse border border-emerald-900 text-[9px] md:text-[10px]"><thead>${tableHeaderHTML}</thead><tbody>${rowsHTML}</tbody></table>
+                    </div>
+                </div>
+            `;
+            output.innerHTML = sheetHTML + `<div class="mt-3 no-print"><button onclick="window.print()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md w-full"><i class="fa-solid fa-file-pdf mr-1"></i> Print Tabulation Sheet</button></div>`;
+            
+            printArea.innerHTML = sheetHTML;
+            printArea.classList.remove('hidden'); 
+        }
+
+        function searchResult() {
+            const inputId = document.getElementById('search-student-id').value.trim().toUpperCase();
+            const inputClass = document.getElementById('search-student-class').value;
+            const inputSession = document.getElementById('search-student-session').value;
+            const inputExam = document.getElementById('search-student-exam').value;
+            const printArea = document.getElementById('printable-area');
+
+            if (!inputId) { alert('Please enter Student ID!'); return; }
+
+            if(!isResultAccessible()) {
+                const timeText = resultPublishDatetime ? `<br><span class="text-xs font-normal">Official Release Schedule: ${new Date(resultPublishDatetime).toLocaleString('en-US')}</span>` : '';
+                printArea.classList.remove('hidden');
+                printArea.innerHTML = `<div class="bg-amber-100 p-6 rounded-2xl border-2 border-amber-300 text-amber-950 text-center font-bold text-sm shadow-xl max-w-xl mx-auto my-4"><i class="fa-solid fa-clock text-amber-600 text-3xl mb-2 block"></i>Official Results for this examination have not been published yet.${timeText}</div>`;
+                return;
+            }
+
+            const student = excelStudents.find(s =>
+                s.id.toUpperCase() === inputId &&
+                s.class === inputClass &&
+                (s.session || '2026') === inputSession &&
+                s.exam === inputExam &&
+                hasValidMarks(s)
+            );
+            const regS = registeredStudents.find(r => r.id.toUpperCase() === inputId);
+
+            if (!student) {
+                printArea.classList.remove('hidden');
+                printArea.innerHTML = `<div class="bg-white p-6 rounded-2xl text-red-600 text-center font-bold text-sm shadow-xl border border-red-200 max-w-xl mx-auto my-4"><i class="fa-solid fa-circle-exclamation text-2xl text-red-500 mb-2 block"></i>Transcript Not Found! এই সেশন ও পরীক্ষার কোনো রেজাল্ট এখনো পাবলিশ হয়নি।</div>`;
+                return;
+            }
+
+            let currentSubjectConfig = classSubjectConfig[inputClass] ? [...classSubjectConfig[inputClass]] : [...subjectConfig];
+
+            if (student.marks && student.marks.length > currentSubjectConfig.length) {
+                while(currentSubjectConfig.length < student.marks.length) {
+                    currentSubjectConfig.push({ name: `Subject ${currentSubjectConfig.length + 1}`, full: 100, type: 'Main' });
+                }
+            }
+
+            let validSubjects = [];
+            currentSubjectConfig.forEach((subObj, sIdx) => {
+                const markVal = (student.marks && student.marks[sIdx] !== undefined) ? String(student.marks[sIdx]).trim() : '';
+                if (markVal !== '' && markVal !== '-') {
+                    validSubjects.push({ subObj: subObj, mark: markVal });
+                }
+            });
+
+            const studentPhoto = (regS && regS.photo) ? regS.photo : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+            const studentFather = (regS && regS.father) ? regS.father : 'N/A';
+            
+            const subjectCount = validSubjects.length;
+            const rowPadClass =
+                subjectCount <= 6  ? 'py-4 px-4 text-lg md:text-xl font-bold' :
+                subjectCount <= 8  ? 'py-3 px-3 text-base md:text-lg font-bold' :
+                subjectCount <= 10 ? 'py-2 px-3 text-sm md:text-base font-bold' :
+                subjectCount <= 13 ? 'py-1.5 px-2 text-xs md:text-sm font-bold' :
+                                     'py-1 px-1.5 text-[11px] md:text-xs font-bold';
+            const isDenseSheet = subjectCount >= 11;
+
+            let subjectRowsHTML = '';
+            validSubjects.forEach(item => {
+                const mVal = item.mark;
+                const subObj = item.subObj;
+                const gradeInfo = getSubjectGradeInfo(mVal, subObj.full);
+                const typeLabel = subObj.type === 'Optional' ? ' <span class="text-[10px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold ml-1 font-montserrat">Optional</span>' : '';
+                
+                subjectRowsHTML += `
+                    <tr class="border-b border-gray-300 bg-transparent">
+                        <td class="${rowPadClass} border-r border-gray-300 text-gray-900">${subObj.name}${typeLabel}</td>
+                        <td class="${rowPadClass} text-center text-gray-700 w-24 border-r border-gray-300">${subObj.full}</td>
+                        <td class="${rowPadClass} text-center text-emerald-950 w-28 border-r border-gray-300">${mVal}</td>
+                        <td class="${rowPadClass} text-center text-emerald-900 w-20 border-r border-gray-300 font-montserrat">${gradeInfo.lg}</td>
+                        <td class="${rowPadClass} text-center text-emerald-900 w-20 font-montserrat">${gradeInfo.gp}</td>
+                    </tr>
+                `;
+            });
+
+            const stats = calculateStudentResultStats(student.marks || [], currentSubjectConfig);
+            const currentDateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+            const resultHTML = `
+                <div id="pdf-export-container" class="a4-print-wrapper mt-4">
+                    <div id="target-transcript-a4-node" class="islamic-a4-sheet font-serif-roman text-left">
+                        <div class="islamic-inner-border">
+                            <img src="${universalLogo}" class="marksheet-large-watermark" alt="Watermark">
+
+                            <div class="relative z-10 w-full flex-grow flex flex-col justify-start">
+                                <div>
+                                    <div class="flex justify-end pr-2 text-xs font-bold text-emerald-950 mb-0.5 font-montserrat">
+                                        <span>Date of Issue: <span class="text-amber-800 font-black">${currentDateStr}</span></span>
+                                    </div>
+
+                                    <div class="text-center pb-2 mb-1">
+                                        <h2 class="arabic-calligraphy text-3xl md:text-4xl text-emerald-900">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h2>
+                                    </div>
+
+                                    <div class="${isDenseSheet ? 'my-1' : 'my-2'} text-center relative z-20">
+                                        <img src="${universalLogo}" alt="Logo" class="${isDenseSheet ? 'w-11 h-11' : 'w-14 h-14 md:w-16 md:h-16'} object-contain mx-auto bg-white p-1 rounded-full border-2 border-amber-500 shadow-md">
+                                    </div>
+
+                                    <div class="text-center space-y-0.5">
+                                        <h1 class="font-brand text-lg sm:text-xl md:text-[23px] font-black text-emerald-950 tracking-wider whitespace-nowrap">AL MUHAIMIN INSTITUTE</h1>
+                                        <p class="text-[11px] md:text-xs text-emerald-800 font-bold">102, Nawab Siraj-Ud-Daula Road, Chandanpura, Chawkbazar, Chattogram, Bangladesh.</p>
+                                        <div class="inline-block bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-emerald-950 px-5 py-0.5 rounded-full font-black text-[11px] tracking-wider shadow-sm mt-0.5 uppercase font-montserrat">
+                                            OFFICIAL ACADEMIC TRANSCRIPT - ${student.exam || 'ANNUAL EXAMINATION'}
+                                        </div>
+                                    </div>
+
+                                    <div class="marksheet-info-card ${isDenseSheet ? 'p-2 mt-1.5' : 'p-3 mt-2.5'} rounded-xl border-[3px] border-emerald-800 font-bold flex items-center justify-between gap-3">
+                                        <div class="grid grid-cols-2 gap-1.5 flex-grow">
+                                            <div class="bg-emerald-50/70 border border-emerald-400 rounded-lg px-2 py-1">
+                                                <span class="block text-[9px] uppercase tracking-wide text-emerald-700 font-bold font-montserrat">Student Name</span>
+                                                <span class="block text-emerald-950 font-black uppercase text-xs md:text-sm">${student.name}</span>
+                                            </div>
+                                            <div class="bg-emerald-50/70 border border-emerald-400 rounded-lg px-2 py-1">
+                                                <span class="block text-[9px] uppercase tracking-wide text-emerald-700 font-bold font-montserrat">Student ID</span>
+                                                <span class="block text-emerald-950 font-black uppercase text-xs md:text-sm">${student.id}</span>
+                                            </div>
+                                            <div class="bg-emerald-50/70 border border-emerald-400 rounded-lg px-2 py-1">
+                                                <span class="block text-[9px] uppercase tracking-wide text-emerald-700 font-bold font-montserrat">Father's Name</span>
+                                                <span class="block text-emerald-950 font-black uppercase text-xs md:text-sm">${studentFather}</span>
+                                            </div>
+                                            <div class="bg-emerald-50/70 border border-emerald-400 rounded-lg px-2 py-1">
+                                                <span class="block text-[9px] uppercase tracking-wide text-emerald-700 font-bold font-montserrat">Class</span>
+                                                <span class="block text-emerald-950 font-black uppercase text-xs md:text-sm">${student.class}</span>
+                                            </div>
+                                            <div class="col-span-2 bg-amber-50/70 border border-amber-400 rounded-lg px-2 py-1">
+                                                <span class="block text-[9px] uppercase tracking-wide text-amber-800 font-bold font-montserrat">Academic Session</span>
+                                                <span class="block text-emerald-950 font-black text-xs md:text-sm">${student.session || '2026'}</span>
+                                            </div>
+                                        </div>
+                                        <div class="shrink-0 text-center">
+                                            <img src="${studentPhoto}" class="marksheet-student-photo" alt="Student Photo">
+                                            <span class="block text-[9px] font-montserrat text-emerald-950 mt-0.5 tracking-wider font-black">Student Picture</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="${isDenseSheet ? 'mt-1.5' : 'mt-3'}">
+                                        <table class="w-full border-collapse border-2 border-emerald-950 rounded-lg overflow-hidden">
+                                            <thead>
+                                                <tr class="bg-gradient-to-r from-amber-800 via-amber-700 to-amber-800 text-white uppercase text-sm md:text-base font-montserrat">
+                                                    <th class="${isDenseSheet ? 'py-1.5' : 'py-2.5'} px-3 text-left border-r border-amber-600">Course / Subject Title</th>
+                                                    <th class="${isDenseSheet ? 'py-1.5' : 'py-2.5'} px-2 text-center w-24 border-r border-amber-600">Full Marks</th>
+                                                    <th class="${isDenseSheet ? 'py-1.5' : 'py-2.5'} px-2 text-center w-28 border-r border-amber-600">Marks Obtained</th>
+                                                    <th class="${isDenseSheet ? 'py-1.5' : 'py-2.5'} px-2 text-center w-20 border-r border-amber-600">Grade</th>
+                                                    <th class="${isDenseSheet ? 'py-1.5' : 'py-2.5'} px-2 text-center w-20">GP</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>${subjectRowsHTML}</tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="marksheet-summary-box border-2 border-amber-500 ${isDenseSheet ? 'p-2 mt-1.5' : 'p-3 mt-3'} rounded-xl shadow-sm flex justify-between items-center text-xs md:text-sm font-bold text-emerald-950">
+                                        <div class="text-center px-1">
+                                            <span class="text-gray-700 block text-[10px] uppercase font-montserrat">Total Marks</span>
+                                            <span class="text-xl md:text-2xl text-amber-700 font-black">${stats.total}</span>
+                                        </div>
+                                        <div class="text-center border-x-2 border-amber-400 px-4">
+                                            <span class="text-gray-700 block text-[10px] uppercase font-montserrat">GPA</span>
+                                            <span class="text-xl md:text-2xl text-emerald-900 font-black">${stats.gpa}</span>
+                                        </div>
+                                        <div class="text-center border-r-2 border-amber-400 pr-4">
+                                            <span class="text-gray-700 block text-[10px] uppercase font-montserrat">Letter Grade</span>
+                                            <span class="text-xl md:text-2xl text-emerald-900 font-black">${stats.grade}</span>
+                                        </div>
+                                        <div class="text-right px-1">
+                                            <span class="text-gray-700 block text-[10px] uppercase font-montserrat">Remarks</span>
+                                            <span class="text-base md:text-lg text-emerald-900 font-black">${stats.remarks}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SIGNATURES -->
+                            <div class="mt-auto pt-6 pb-2 w-full flex justify-between items-end text-xs text-gray-800 font-bold relative z-10 px-4">
+                                <div class="text-center">
+                                    <div class="w-32 border-t-[2px] border-emerald-950 mx-auto mb-1.5"></div>
+                                    <span class="font-montserrat text-[11px]">Guardian Signature</span>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-32 border-t-[2px] border-emerald-950 mx-auto mb-1.5"></div>
+                                    <span class="font-montserrat text-[11px]">Class Teacher</span>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-40 border-t-[2.5px] border-emerald-950 mx-auto mb-1.5"></div>
+                                    <span class="text-emerald-950 font-black font-montserrat text-[11px]">Principal / Director</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            printArea.classList.remove('hidden');
+            printArea.innerHTML = resultHTML + `
+                <div class="mt-4 no-print max-w-xl mx-auto flex flex-wrap gap-3 justify-center">
+                    <button onclick="executeIsolatedTranscriptPrint()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition flex items-center gap-1.5"><i class="fa-solid fa-print"></i> সরাসরি প্রিন্ট (Print A4 Transcript)</button>
+                    <button onclick="executeTranscriptPDFDownload('${student.id}', '${student.name}', this)" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> ডাউনলোড PDF (Download PDF)</button>
+                    <button onclick="document.getElementById('printable-area').classList.add('hidden')" class="bg-gray-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs">বন্ধ করুন</button>
+                </div>
+            `;
+            printArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function autoFitA4Marksheet(elementId) {
+            const sheet = document.getElementById(elementId);
+            if (!sheet) return 1;
+
+            sheet.style.transform = 'none';
+            sheet.style.height = 'auto'; 
+            
+            await document.fonts.ready;
+
+            const images = sheet.querySelectorAll('img');
+            await Promise.all(Array.from(images).map(img => {
+                if (img.complete) return Promise.resolve();
+                return new Promise(resolve => { img.onload = img.onerror = resolve; });
+            }));
+
+            const actualHeight = sheet.scrollHeight;
+            const targetHeight = 1123;
+            let scale = actualHeight > targetHeight ? (targetHeight / actualHeight) * 0.98 : 0.98;
+
+            sheet.style.height = (actualHeight > targetHeight ? actualHeight : targetHeight) + 'px';
+            sheet.style.transform = `scale(${scale})`;
+            return scale;
+        }
+
+        async function executeTranscriptPDFDownload(studentId, studentName, btn) {
+            const container = document.getElementById('pdf-export-container');
+            if(!container) return;
+
+            const originalText = btn ? btn.innerHTML : '';
+            if(btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> জেনারেট হচ্ছে...';
+
+            window.scrollTo(0, 0);
+
+            try {
+                await autoFitA4Marksheet('target-transcript-a4-node');
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+                const opt = {
+                    margin:       0,
+                    filename:     `Academic_Transcript_${studentId}_${studentName.replace(/\s+/g, '_')}.pdf`,
+                    image:        { type: 'jpeg', quality: 1.0 },
+                    html2canvas:  { 
+                        scale: 2, 
+                        useCORS: true, 
+                        backgroundColor: '#ffffff',
+                        windowWidth: 794,
+                        windowHeight: 1123,
+                        scrollY: 0,
+                        scrollX: 0
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                await html2pdf().set(opt).from(container).save();
+            } catch (err) {
+                console.error('PDF generation error:', err);
+                alert('PDF generation failed. Please try again.');
+            } finally {
+                if(btn) btn.innerHTML = originalText;
+            }
+        }
+
+        async function executeIsolatedTranscriptPrint() {
+            const container = document.getElementById('pdf-export-container');
+            if(!container) return;
+
+            await autoFitA4Marksheet('target-transcript-a4-node');
+
+            const printFrame = document.getElementById('isolated-print-frame');
+            const frameDoc = printFrame.contentWindow.document;
+            const styles = Array.from(document.querySelectorAll('style')).map(s => s.outerHTML).join('\n');
+
+            frameDoc.open();
+            frameDoc.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Academic Transcript</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Amiri:wght@700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    ${styles}
+                    <style>
+                        @page { size: A4 portrait; margin: 0mm; }
+                        html, body {
+                            width: 210mm; height: 297mm;
+                            margin: 0 !important; padding: 0 !important;
+                            background: #fff; overflow: hidden;
+                            display: flex; justify-content: center; align-items: flex-start;
+                        }
+                        .print-safe-wrap {
+                            width: 794px; height: 1123px;
+                            transform: scale(0.96);
+                            transform-origin: top center;
+                            margin-top: 10mm;
+                        }
+                        .a4-print-wrapper { box-shadow: none !important; margin: 0 auto !important; }
+                        html, body, .print-safe-wrap, .print-safe-wrap * {
+                            visibility: visible !important;
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                            color-adjust: exact !important;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-safe-wrap">
+                        ${container.outerHTML}
+                    </div>
+                </body>
+                </html>
+            `);
+            frameDoc.close();
+
+            setTimeout(() => {
+                printFrame.contentWindow.focus();
+                printFrame.contentWindow.print();
+            }, 1000);
+        }
+
+        window.onload = function() {
+            initFirebaseSync();
+            applyUniversalLogo();
+            renderNotices();
+        };
+    </script>
+</body>
+</html>
